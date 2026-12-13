@@ -1,1 +1,113 @@
-zn
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>AZN PLAY | فروشگاه</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#071426;
+ color:#fff;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ padding:18px;
+ text-align:center;
+ background:#102744;
+ border-bottom:2px solid #00c8ff;
+}
+.logo{font-size:25px;font-weight:bold;color:#00d5ff}
+header p{font-size:12px;color:#b9c9dc}
+main{padding:15px}
+.panel{
+ background:#10233c;
+ border:1px solid #244767;
+ border-radius:16px;
+ padding:15px;
+ margin-bottom:15px;
+}
+h2{font-size:17px;margin-top:0}
+button,a{
+ display:inline-block;
+ border:0;
+ border-radius:10px;
+ padding:12px 15px;
+ margin:4px;
+ background:#00bde9;
+ color:#001421;
+ font-weight:bold;
+ text-decoration:none;
+ cursor:pointer;
+}
+.secondary{background:#294866;color:white}
+iframe{
+ width:100%;
+ height:65vh;
+ min-height:420px;
+ border:0;
+ border-radius:12px;
+ background:white;
+}
+.note{font-size:12px;line-height:2;color:#b9c9dc}
+footer{text-align:center;padding:20px;color:#8da5bd;font-size:11px}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">A.Z.N PLAY</div>
+ <p>مرکز سرگرمی و فروشگاه آنلاین</p>
+</header>
+
+<main>
+ <section class="panel">
+  <h2>فروشگاه نوونتا</h2>
+  <p class="note">محصولات فروشگاه را مشاهده کنید.</p>
+  <a href="https://kalalouxs.ir/" target="_blank" rel="noopener">
+   باز کردن مستقیم فروشگاه
+  </a>
+  <button class="secondary" onclick="reloadShop()">
+   بارگذاری مجدد
+  </button>
+ </section>
+
+ <section class="panel">
+  <h2>محصولات فروشگاه</h2>
+  <iframe id="shop"
+   src="https://kalalouxs.ir/"
+   title="فروشگاه آنلاین">
+  </iframe>
+  <p class="note">
+   اگر فروشگاه در این قسمت نمایش داده نشد، از دکمه
+   «باز کردن مستقیم فروشگاه» استفاده کنید.
+  </p>
+ </section>
+
+ <section class="panel">
+  <h2>سیستم امتیاز و درآمد</h2>
+  <p class="note">
+   سیستم پاداش بازدید هنوز فعال نشده است.
+   پس از مشخص شدن روش پرداخت و تأیید همکاری فروشگاه،
+   امکان راه‌اندازی امتیازدهی و محاسبه پاداش فراهم می‌شود.
+  </p>
+ </section>
+</main>
+
+<footer>
+AZN PLAY © 2026
+</footer>
+
+<script>
+function reloadShop(){
+ document.getElementById("shop").src =
+ "https://kalalouxs.ir/";
+}
+</script>
+</body>
+</html>
+
