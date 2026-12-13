@@ -20,6 +20,7 @@ header{height:46px;flex:0 0 46px;display:flex;align-items:center;justify-content
 button,a.action{font-family:inherit;border:0;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;padding:0 8px;font-size:11px;font-weight:bold;cursor:pointer;min-width:0}
 .primary{background:linear-gradient(110deg,#00c9f0,#00a9ce);color:#001725;flex:1.2}
 .secondary{background:#1d3854;color:#e8f4ff;flex:1;border:1px solid #315572}
+button:disabled{opacity:.55}
 .stats{height:58px;flex:0 0 58px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0}
 .stat strong{font-size:17px;color:var(--cyan);line-height:1.3}
@@ -28,7 +29,12 @@ button,a.action{font-family:inherit;border:0;text-decoration:none;display:flex;a
 .shopbar{height:36px;flex:0 0 36px;background:#102b47;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
 .shopbar b{font-size:12px}
 .shopbar a{font-size:10px;color:#7fe8ff;text-decoration:none}
-iframe{width:100%;height:100%;min-height:0;border:0;background:#fff;flex:1}
+.shopContent{flex:1;min-height:0;background:linear-gradient(145deg,#f7fbff,#eaf4fb);color:#10243b;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;gap:12px}
+.shopIcon{width:62px;height:62px;border-radius:18px;background:#d9f7ff;color:#008caf;display:flex;align-items:center;justify-content:center;font-size:30px}
+.shopContent b{font-size:16px}
+.shopContent p{font-size:11px;line-height:1.9;color:#526b80;margin:0;max-width:290px}
+.shopOpen{background:linear-gradient(110deg,#00c9f0,#00a9ce);color:#002333;border:0;border-radius:11px;padding:12px 24px;font:bold 13px Tahoma,Arial;min-height:42px}
+.shopHint{font-size:9px;color:#6b8296;line-height:1.8}
 .status{height:29px;flex:0 0 29px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#0d2035;font-size:9px;color:var(--muted);overflow:hidden}
 #statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 footer{height:13px;flex:0 0 13px;text-align:center;color:#718aa3;font-size:8px}
@@ -43,7 +49,7 @@ footer{height:13px;flex:0 0 13px;text-align:center;color:#718aa3;font-size:8px}
  </header>
  <div class="actions">
   <button class="primary" id="rewardBtn" onclick="watchReward()">▶ دریافت پاداش تبلیغ</button>
-  <a class="action secondary" href="https://kalalouxs.ir/" target="_blank" rel="noopener">بازکردن فروشگاه</a>
+  <button class="secondary" onclick="openStore()">بازکردن فروشگاه</button>
   <button class="secondary" onclick="reloadShop()">↻ تازه‌سازی</button>
  </div>
  <section class="stats">
@@ -52,8 +58,14 @@ footer{height:13px;flex:0 0 13px;text-align:center;color:#718aa3;font-size:8px}
   <div class="stat"><strong id="shopState">آماده</strong><span>وضعیت فروشگاه</span></div>
  </section>
  <section class="shop">
-  <div class="shopbar"><b>فروشگاه محصولات</b><a href="https://kalalouxs.ir/" target="_blank" rel="noopener">مشاهده در مرورگر ↗</a></div>
-  <iframe id="shopFrame" src="https://kalalouxs.ir/" title="فروشگاه آنلاین" loading="eager" referrerpolicy="no-referrer"></iframe>
+  <div class="shopbar"><b>فروشگاه محصولات</b><a href="#" onclick="openStore();return false">نمایش محصولات ↗</a></div>
+  <div class="shopContent">
+   <div class="shopIcon">🛍</div>
+   <b>فروشگاه نوونتا</b>
+   <p>برای نمایش کامل کالاها و تصاویر، فروشگاه را مستقیماً در پنجره اصلی برنامه باز کنید. این روش محدودیت نمایش داخل قاب سایت (iframe) را دور می‌زند.</p>
+   <button class="shopOpen" onclick="openStore()">مشاهده و خرید محصولات</button>
+   <span class="shopHint">پس از ورود به فروشگاه، با دکمه بازگشت گوشی به پنل A.Z.N PLAY برمی‌گردید.</span>
+  </div>
  </section>
  <div class="status"><span id="statusText">برای دریافت پاداش، تبلیغ را تا پایان مشاهده کنید.</span><span id="connection">در انتظار اتصال تپسل</span></div>
  <footer>A.Z.N PLAY © 2026</footer>
@@ -65,36 +77,68 @@ footer{height:13px;flex:0 0 13px;text-align:center;color:#718aa3;font-size:8px}
  const $=id=>document.getElementById(id);
  function paint(){ $('adCount').textContent=fa(completed); $('rewardCount').textContent=fa(completed); }
  function status(s){ $('statusText').textContent=s; }
- window.onCompletedAdsCount=function(n){completed=Math.max(completed,Number(n)||0);paint();};
+
+ window.onCompletedAdsCount=function(n){
+   completed=Math.max(completed,Number(n)||0);paint();
+ };
  window.onAdRewarded=function(n){
    completed=Math.max(completed,Number(n)||0);paint();
    status('پاداش تبلیغ با موفقیت تأیید و ذخیره شد.');
    try{if(window.AndroidAds){window.AndroidAds.acknowledgeReward(completed);acknowledged=completed;}}catch(e){}
  };
  window.onNativeAdStatus=function(s){$('connection').textContent=s;};
- window.onRewardedAdReady=function(){$('rewardBtn').disabled=false;$('rewardBtn').textContent='▶ دریافت پاداش تبلیغ';status('تبلیغ آماده پخش است.');};
- window.onRewardedAdNotReady=function(){status('تبلیغ هنوز آماده نیست؛ چند لحظه دیگر تلاش کنید.');};
- window.onRewardedAdOpened=function(){busy=true;$('rewardBtn').disabled=true;status('تبلیغ در حال پخش است؛ تا پایان آن را مشاهده کنید.');};
- window.onRewardedAdClosed=function(){busy=false;$('rewardBtn').disabled=false;$('rewardBtn').textContent='▶ دریافت پاداش تبلیغ';};
- window.onRewardedAdError=function(){busy=false;$('rewardBtn').disabled=false;$('rewardBtn').textContent='تلاش دوباره';status('پخش تبلیغ ناموفق بود. اتصال اینترنت را بررسی کنید.');};
- try{
-  if(window.AndroidAds){
-   completed=Number(AndroidAds.getCompletedAdsCount())||0;
-   acknowledged=Number(AndroidAds.getAcknowledgedRewardCount())||0;
-   paint();
-   if(completed>acknowledged){window.onAdRewarded(completed);}
-  }else{$('connection').textContent='نسخه وب؛ تبلیغ اندروید در دسترس نیست';}
- }catch(e){$('connection').textContent='ارتباط با بخش تبلیغات برقرار نشد';}
- $('shopFrame').addEventListener('load',()=>{$('shopState').textContent='بارگذاری شد';});
- $('shopFrame').addEventListener('error',()=>{$('shopState').textContent='بازکردن مستقیم';});
- window.watchReward=function(){
-  if(busy)return;
-  try{
-   if(window.AndroidAds){status('در حال درخواست تبلیغ...');AndroidAds.showRewardedAd();}
-   else{status('برای دریافت پاداش تبلیغ، نسخه نصب‌شده اندروید را اجرا کنید.');}
-  }catch(e){status('ارتباط با سرویس تبلیغات برقرار نشد.');}
+ window.onRewardedAdReady=function(){
+   $('rewardBtn').disabled=false;
+   $('rewardBtn').textContent='▶ دریافت پاداش تبلیغ';
+   status('تبلیغ آماده پخش است.');
  };
- window.reloadShop=function(){$('shopState').textContent='در حال بارگذاری';$('shopFrame').src='https://kalalouxs.ir/';};
+ window.onRewardedAdNotReady=function(){status('تبلیغ هنوز آماده نیست؛ چند لحظه دیگر تلاش کنید.');};
+ window.onRewardedAdOpened=function(){
+   busy=true;$('rewardBtn').disabled=true;
+   status('تبلیغ در حال پخش است؛ تا پایان آن را مشاهده کنید.');
+ };
+ window.onRewardedAdClosed=function(){
+   busy=false;$('rewardBtn').disabled=false;
+   $('rewardBtn').textContent='▶ دریافت پاداش تبلیغ';
+ };
+ window.onRewardedAdError=function(){
+   busy=false;$('rewardBtn').disabled=false;
+   $('rewardBtn').textContent='تلاش دوباره';
+   status('پخش تبلیغ ناموفق بود. اتصال اینترنت را بررسی کنید.');
+ };
+ try{
+   if(window.AndroidAds){
+     completed=Number(AndroidAds.getCompletedAdsCount())||0;
+     acknowledged=Number(AndroidAds.getAcknowledgedRewardCount())||0;
+     paint();
+     if(completed>acknowledged){window.onAdRewarded(completed);}
+   }else{
+     $('connection').textContent='نسخه وب؛ تبلیغ اندروید در دسترس نیست';
+   }
+ }catch(e){$('connection').textContent='ارتباط با بخش تبلیغات برقرار نشد';}
+
+ window.openStore=function(){
+   $('shopState').textContent='در حال بازکردن';
+   status('در حال ورود مستقیم به فروشگاه...');
+   // Navigate the main WebView instead of embedding the site in an iframe.
+   // Android WebView history should allow Back to return to this dashboard.
+   window.location.href='https://kalalouxs.ir/';
+ };
+ window.reloadShop=function(){
+   $('shopState').textContent='آماده';
+   status('برای نمایش محصولات، فروشگاه را باز کنید.');
+ };
+ window.watchReward=function(){
+   if(busy)return;
+   try{
+     if(window.AndroidAds){
+       status('در حال درخواست تبلیغ...');
+       AndroidAds.showRewardedAd();
+     }else{
+       status('برای دریافت پاداش تبلیغ، نسخه نصب‌شده اندروید را اجرا کنید.');
+     }
+   }catch(e){status('ارتباط با سرویس تبلیغات برقرار نشد.');}
+ };
 })();
 </script>
 </body>
