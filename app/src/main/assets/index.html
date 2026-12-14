@@ -62,10 +62,10 @@ footer{height:13px;flex:0 0 13px;text-align:center;color:#718aa3;font-size:8px}
   <div class="shopbar"><b>فروشگاه محصولات</b><a href="#" onclick="openStore();return false">نمایش محصولات ↗</a></div>
   <div class="shopContent">
    <div class="shopIcon">🛍</div>
-   <b>فروشگاه نوونتا</b>
-   <p>برای نمایش کامل کالاها و تصاویر، فروشگاه را مستقیماً در پنجره اصلی برنامه باز کنید. این روش محدودیت نمایش داخل قاب سایت (iframe) را دور می‌زند.</p>
-   <button class="shopOpen" onclick="openStore()">مشاهده و خرید محصولات</button>
-   <span class="shopHint">پس از ورود به فروشگاه، با دکمه بازگشت گوشی به پنل A.Z.N PLAY برمی‌گردید.</span>
+   <b>فروشگاه مشتریان A.Z.N</b>
+   <p>مشاهده کالاها بر اساس دسته‌بندی، انتخاب رنگ و سایز، افزودن به سبد خرید و ثبت سفارش از داخل برنامه.</p>
+   <button class="shopOpen" onclick="openStore()">ورود به فروشگاه و مشاهده کالاها</button>
+   <span class="shopHint">برای بازگشت به پنل اصلی، از دکمه بازگشت گوشی استفاده کنید.</span>
   </div>
  </section>
  <div class="status"><span id="statusText">برای دریافت پاداش، تبلیغ را تا پایان مشاهده کنید.</span><span id="connection">در انتظار اتصال تپسل</span></div>
@@ -96,10 +96,11 @@ footer{height:13px;flex:0 0 13px;text-align:center;color:#718aa3;font-size:8px}
  }catch(e){$('connection').textContent='ارتباط با بخش تبلیغات برقرار نشد';}
  window.openBusiness=function(){window.location.href='file:///android_asset/business.html';};
  window.openStore=function(){
-   $('shopState').textContent='در حال بازکردن';status('در حال ورود مستقیم به فروشگاه...');
-   window.location.href='https://kalalouxs.ir/';
+   $('shopState').textContent='در حال بازکردن';
+   status('در حال ورود به فروشگاه مشتریان...');
+   window.location.href='file:///android_asset/customer.html';
  };
- window.reloadShop=function(){$('shopState').textContent='آماده';status('برای نمایش محصولات، فروشگاه را باز کنید.');};
+ window.reloadShop=function(){$('shopState').textContent='آماده';status('برای مشاهده کالاها، فروشگاه مشتریان را باز کنید.');};
  window.watchReward=function(){
    if(busy)return;
    try{if(window.AndroidAds){status('در حال درخواست تبلیغ...');AndroidAds.showRewardedAd();}
