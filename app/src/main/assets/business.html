@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -111,9 +112,29 @@ a{color:var(--cyan)}
  </div>
 
  <div id="productsAdmin">
-  <h3>کالاهای ارسالی تأمین‌کنندگان</h3>
-  <div class="note">فقط مدیر می‌تواند کالاهای تأمین‌کننده را تأیید و منتشر کند. در زمان تأیید قیمت فروش و سهم پورسانت تعیین می‌شود.</div>
+  <h3>مدیریت و تأمین کالا | بانک پیشنهادهای تأمین‌کنندگان</h3>
+  <div class="note">تمام کالاهای ارسالی تأمین‌کنندگان در این بانک نمایش داده می‌شود. مدیر می‌تواند دسته‌بندی را فیلتر کند، قیمت عمده و موجودی را بررسی و مشخصات و قیمت فروش را ویرایش کند. فقط پس از تأیید مدیر کالا در فروشگاه مشتری منتشر خواهد شد.</div>
+  <div class="grid">
+   <div><label>فیلتر دسته‌بندی</label>
+    <select id="adminSupplyCategory" onchange="loadPendingProducts()">
+     <option value="">همه دسته‌ها</option>
+     <option value="apparel">پوشاک</option>
+     <option value="bags_shoes">کیف و کفش</option>
+     <option value="electrical">لوازم برقی</option>
+     <option value="electronics">لوازم الکترونیکی</option>
+     <option value="home_kitchen">خانه و آشپزخانه</option>
+     <option value="automotive">خودرو</option>
+     <option value="construction">ساختمان</option>
+     <option value="steel">آهن‌آلات</option>
+     <option value="cabinet_hardware">کابینت و یراق</option>
+     <option value="wood">چوب</option>
+    </select>
+   </div>
+   <div><label>جست‌وجوی کالا / تأمین‌کننده</label><input id="adminSupplySearch" oninput="filterSupplyCards()" placeholder="نام کالا یا تأمین‌کننده"></div>
+  </div>
+  <div id="supplySummary" class="status">در حال دریافت پیشنهادهای تأمین...</div>
   <div id="pendingProducts"></div>
+
   <h3>افزودن مستقیم کالا توسط مدیر</h3>
   <div class="note">این بخش برای کالاهایی است که مدیر مستقیماً تأمین کرده است.</div>
   <label>نام محصول</label><input id="pTitle">
@@ -279,29 +300,66 @@ function adminTab(id,btn){
 async function loadAdmin(){
  await Promise.all([loadPendingProducts(),loadAdminProducts(),loadAdminOrders(),loadJoinRequests(),loadAdminReport()]);
 }
+const supplyCategoryNames={apparel:'پوشاک',bags_shoes:'کیف و کفش',electrical:'لوازم برقی',electronics:'لوازم الکترونیکی',home_kitchen:'خانه و آشپزخانه',automotive:'خودرو',construction:'ساختمان',steel:'آهن‌آلات',cabinet_hardware:'کابینت و یراق',wood:'چوب'};
+function filterSupplyCards(){
+ const q=($('adminSupplySearch')?.value||'').trim().toLocaleLowerCase('fa');
+ document.querySelectorAll('#pendingProducts .supply-card').forEach(card=>card.classList.toggle('hidden',!card.dataset.search.includes(q)));
+}
 async function loadPendingProducts(){
- let a=await api('/rest/v1/azn_business_products?select=*,azn_business_suppliers(name)&source_status=in.(submitted,rejected)&order=created_at.asc');
- let box=$('pendingProducts');box.innerHTML='';
- if(!a.length){box.textContent='کالای جدیدی در انتظار بررسی نیست.';return}
- a.forEach(p=>{
-  let d=document.createElement('div');d.className='item';
-  let b=document.createElement('b');b.textContent=p.title;
-  let info=document.createElement('p');info.className='note';
-  info.textContent='تأمین‌کننده: '+(p.azn_business_suppliers?.name||'نامشخص')+' | قیمت عمده: '+money(p.cost_price)+' | وضعیت: '+p.source_status;
-  let price=document.createElement('input');price.type='number';price.min='1';price.value=Math.max(Number(p.cost_price),Number(p.price)||Number(p.cost_price));
-  price.placeholder='قیمت فروش مشتری (ریال)';
-  let split=document.createElement('div');split.className='grid';
-  let sp=document.createElement('input');sp.type='number';sp.min='0';sp.max='100';sp.value='40';sp.placeholder='درصد فروشنده';
-  let bp=document.createElement('input');bp.type='number';bp.min='0';bp.max='100';bp.value='60';bp.placeholder='درصد مدیر';
-  split.append(sp,bp);
-  let note=document.createElement('input');note.placeholder='یادداشت مدیر (اختیاری)';
-  let actions=document.createElement('div');actions.className='grid';
-  let yes=document.createElement('button');yes.className='good';yes.textContent='تأیید و انتشار';
-  yes.onclick=()=>reviewSupplierProduct(p.id,true,price.value,sp.value,bp.value,note.value);
-  let no=document.createElement('button');no.className='bad';no.textContent='رد کالا';
-  no.onclick=()=>reviewSupplierProduct(p.id,false,null,sp.value,bp.value,note.value);
-  actions.append(yes,no);d.append(b,info,price,split,note,actions);box.append(d);
- });
+ try{
+  let query='/rest/v1/azn_business_products?select=*,azn_business_suppliers(name,phone,city,province,public_url)&source_status=in.(submitted,rejected)&order=category.asc,created_at.asc';
+  const cat=$('adminSupplyCategory')?.value||'';
+  if(cat)query+='&category=eq.'+encodeURIComponent(cat);
+  const a=await api(query),box=$('pendingProducts');box.innerHTML='';
+  const waiting=a.filter(p=>p.source_status==='submitted').length;
+  $('supplySummary').textContent='تعداد پیشنهادها: '+a.length+' | در انتظار بررسی: '+waiting+' | برگشتی برای اصلاح: '+(a.length-waiting);
+  if(!a.length){box.textContent='در این دسته‌بندی پیشنهاد تأمینی وجود ندارد.';return}
+  a.forEach(p=>{
+   const sup=p.azn_business_suppliers||{},d=document.createElement('div');d.className='item supply-card';
+   d.dataset.search=(String(p.title||'')+' '+String(sup.name||'')+' '+String(p.category||'')).toLocaleLowerCase('fa');
+   const head=document.createElement('div');head.className='row';
+   const title=document.createElement('b');title.textContent=p.title||'بدون نام';
+   const state=document.createElement('span');state.className='note';state.textContent=p.source_status==='submitted'?'در انتظار بررسی':'برگشتی برای اصلاح';head.append(title,state);d.append(head);
+   if(p.image_url&&validUrl(p.image_url)){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'تصویر کالا';img.loading='lazy';img.style='width:100%;max-height:190px;object-fit:contain;background:#081a2e;border-radius:8px;margin-top:8px';d.append(img)}
+   const info=document.createElement('p');info.className='note';info.textContent='دسته: '+(supplyCategoryNames[p.category]||p.category||'—')+' | تأمین‌کننده: '+(sup.name||'نامشخص')+' | تماس: '+(sup.phone||'—')+' | محل: '+[sup.city,sup.province].filter(Boolean).join('، ')+' | قیمت عمده فعلی: '+money(p.cost_price)+' | موجودی: '+(p.stock_quantity==null?'اعلام نشده':Number(p.stock_quantity).toLocaleString('fa-IR'));d.append(info);
+   const grid=document.createElement('div');grid.className='grid';
+   const titleInput=document.createElement('input');titleInput.value=p.title||'';titleInput.placeholder='نام کالا';
+   const catSelect=document.createElement('select');Object.entries(supplyCategoryNames).forEach(([v,n])=>catSelect.add(new Option(n,v)));catSelect.value=p.category||'apparel';
+   const cost=document.createElement('input');cost.type='number';cost.min='1';cost.value=p.cost_price??'';cost.placeholder='قیمت خرید عمده (ریال)';
+   const price=document.createElement('input');price.type='number';price.min='1';price.value=p.price??p.cost_price??'';price.placeholder='قیمت فروش مشتری (ریال)';
+   const stock=document.createElement('input');stock.type='number';stock.min='0';stock.value=p.stock_quantity??'';stock.placeholder='موجودی (خالی = نامشخص)';
+   const image=document.createElement('input');image.value=p.image_url||'';image.placeholder='لینک تصویر کالا';image.dir='ltr';
+   const desc=document.createElement('textarea');desc.value=p.description||'';desc.placeholder='مشخصات و توضیحات کالا';
+   grid.append(titleInput,catSelect,cost,price,stock,image,desc);d.append(grid);
+   const splits=document.createElement('div');splits.className='grid';
+   const sp=document.createElement('input');sp.type='number';sp.min='0';sp.max='100';sp.value='40';sp.placeholder='سهم فروشنده از سود (%)';
+   const bp=document.createElement('input');bp.type='number';bp.min='0';bp.max='100';bp.value='60';bp.placeholder='سهم مدیر از سود (%)';splits.append(sp,bp);d.append(splits);
+   const profit=document.createElement('div');profit.className='status';
+   const calc=()=>{const margin=Number(price.value||0)-Number(cost.value||0);profit.textContent='سود ناخالص هر واحد: '+money(margin)+' | سهم فروشنده: '+money(margin*Number(sp.value||0)/100)+' | سهم مدیر: '+money(margin*Number(bp.value||0)/100)};
+   [cost,price,sp,bp].forEach(x=>x.addEventListener('input',calc));calc();d.append(profit);
+   const note=document.createElement('input');note.placeholder='یادداشت مدیر (اختیاری)';note.value=p.manager_note||'';d.append(note);
+   const actions=document.createElement('div');actions.className='grid';
+   const yes=document.createElement('button');yes.className='primary';yes.textContent='ذخیره تغییرات و تأیید انتشار';yes.onclick=()=>saveSupplyProduct(p.id,{title:titleInput.value,category:catSelect.value,cost:cost.value,price:price.value,stock:stock.value,image:image.value,description:desc.value,sellerPct:sp.value,businessPct:bp.value,note:note.value});
+   const no=document.createElement('button');no.className='bad';no.textContent='رد پیشنهاد';no.onclick=()=>reviewSupplierProduct(p.id,false,null,sp.value,bp.value,note.value);
+   actions.append(yes,no);d.append(actions);box.append(d);
+  });
+  filterSupplyCards();
+ }catch(e){message('بارگذاری بانک تأمین ناموفق: '+e.message,true)}
+}
+async function saveSupplyProduct(id,v){
+ const cost=Number(v.cost),price=Number(v.price),sp=Number(v.sellerPct),bp=Number(v.businessPct);
+ if(v.title.trim().length<2)return message('نام کالا معتبر نیست.',true);
+ if(!Number.isFinite(cost)||cost<=0||!Number.isFinite(price)||price<cost||price<=0)return message('قیمت فروش باید حداقل برابر قیمت عمده باشد.',true);
+ if(!Number.isFinite(sp)||!Number.isFinite(bp)||sp<0||bp<0||sp+bp!==100)return message('مجموع سهم فروشنده و مدیر باید دقیقاً ۱۰۰ درصد باشد.',true);
+ if(v.stock!==''&&(!Number.isInteger(Number(v.stock))||Number(v.stock)<0))return message('موجودی باید عدد صحیح نامنفی باشد.',true);
+ if(v.image&&!validUrl(v.image))return message('لینک تصویر باید معتبر باشد.',true);
+ try{
+  await api('/rest/v1/azn_business_products?id=eq.'+encodeURIComponent(id),'PATCH',{
+   title:v.title.trim(),category:v.category,cost_price:cost,price,stock_quantity:v.stock===''?null:Number(v.stock),
+   image_url:v.image.trim()||null,description:v.description.trim()||null,manager_note:v.note.trim()||null,updated_at:new Date().toISOString()
+  });
+  await reviewSupplierProduct(id,true,price,sp,bp,v.note);
+ }catch(e){message('ذخیره تغییرات کالا ناموفق: '+e.message,true)}
 }
 async function reviewSupplierProduct(id,approve,price,sellerPct,businessPct,note){
  if(approve&&(!Number(price)||Number(price)<=0))return message('قیمت فروش معتبر وارد کنید.',true);
@@ -321,6 +379,7 @@ async function saveAdminProduct(){
  if(title.length<2||$('pCost').value===''||$('pPrice').value===''||cost<0||price<cost||price<=0)return message('نام و قیمت‌های معتبر وارد کنید؛ قیمت فروش نباید کمتر از قیمت تأمین باشد.',true);
  if(sellerPct<0||businessPct<0||sellerPct+businessPct!==100)return message('مجموع سهم فروشنده و مدیر باید ۱۰۰ درصد باشد.',true);
  if(image&&!validUrl(image))return message('لینک تصویر معتبر نیست.',true);
+ if(stock!==''&&(!Number.isInteger(Number(stock))||Number(stock)<0))return message('موجودی باید عدد صحیح نامنفی باشد.',true);
  try{
   let supplierId=$('pSupplier').value;
   if(!supplierId){
