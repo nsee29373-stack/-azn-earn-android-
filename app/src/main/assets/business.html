@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071426"><title>A.Z.N BUSINESS PRO</title>
+<style>
+:root{color-scheme:dark;--bg:#061222;--panel:#10243b;--line:#244766;--cyan:#00d5ff;--muted:#a9bfd3;--green:#32d49a;--gold:#ffcb66}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#f4f8fc;font-family:Tahoma,Arial,sans-serif}
+body{padding:10px}.wrap{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:10px}
+header,.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+header{padding:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-size:18px;font-weight:900;color:var(--cyan)}.sub{font-size:10px;color:var(--muted);margin-top:4px}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:11px 13px;font-weight:bold;background:#1d3854;color:#fff}button.primary{background:linear-gradient(110deg,#00c9f0,#00a9ce);color:#001725}button:disabled{opacity:.5}
+.status{border:1px solid #735b2e;background:#332a17;color:#ffe0a0;padding:10px;border-radius:10px;font-size:11px;line-height:1.8}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px;min-width:0}.stat strong{display:block;color:var(--cyan);font-size:18px}.stat span{font-size:10px;color:var(--muted)}
+.panel{padding:13px}.panel h2{font-size:14px;margin:0 0 11px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+input,select{width:100%;min-width:0;background:#07182b;color:#fff;border:1px solid #315572;border-radius:9px;padding:11px;font-size:12px}
+label{display:block;color:var(--muted);font-size:10px;margin:8px 0 5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tree{display:grid;grid-template-columns:1fr 1fr;gap:8px}.node{background:#0a1a2c;border:1px solid #315572;border-radius:10px;padding:10px;font-size:11px}.node b{display:block;color:var(--cyan);margin-bottom:5px}
+.table{width:100%;border-collapse:collapse;font-size:10px}.table td,.table th{padding:9px 5px;border-bottom:1px solid #24415d;text-align:right}.table th{color:var(--muted)}
+.note{font-size:10px;color:var(--muted);line-height:1.8}
+.good{color:var(--green)}.gold{color:var(--gold)}
+@media(max-width:370px){body{padding:7px}.brand{font-size:15px}.grid2{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:9px}}
+</style></head>
+<body><main class="wrap">
+<header><div><div class="brand">A.Z.N BUSINESS PRO</div><div class="sub">سامانه مدیریت شبکه فروش و پورسانت</div></div><button onclick="goBack()">بازگشت</button></header>
+<div class="status">اتصال پایگاه داده در حال آماده‌سازی است. این صفحه فعلاً پیش‌نمایش مدیریتی است؛ ثبت‌نام، سفارش و تسویه واقعی تا فعال‌شدن اتصال سرور غیرفعال می‌ماند.</div>
+<div class="stats">
+<div class="stat"><strong>۰</strong><span>فروشندگان ثبت‌شده</span></div>
+<div class="stat"><strong>۰</strong><span>فروش تأییدشده</span></div>
+<div class="stat"><strong>۰ تومان</strong><span>پورسانت واقعی</span></div>
+<div class="stat"><strong>مدیر اصلی</strong><span>سطح دسترسی</span></div>
+</div>
+<section class="panel"><h2>مدیریت سهم سود کالا</h2>
+<div class="grid2"><div><label>نام کالا</label><input id="product" value="کالای نمونه"></div><div><label>قیمت فروش (تومان)</label><input id="price" type="number" value="5000000" min="0"></div>
+<div><label>سهم فروشنده (تومان)</label><input id="seller" type="number" value="300000" min="0"></div><div><label>سهم معرف (تومان)</label><input id="referrer" type="number" value="150000" min="0"></div>
+<div><label>سهم سرشاخه (تومان)</label><input id="leader" type="number" value="100000" min="0"></div><div><label>سهم کسب‌وکار (تومان)</label><input id="business" type="number" value="200000" min="0"></div></div>
+<div class="row" style="margin-top:10px"><button class="primary" onclick="calculate()">محاسبه تقسیم سود</button><button onclick="resetCalc()">بازنشانی نمونه</button></div>
+<p class="note" id="calcResult"></p></section>
+<section class="panel"><h2>ساختار شبکه فروش</h2><div class="tree">
+<div class="node"><b>مدیر اصلی</b>حساب مالک سامانه</div><div class="node"><b>سرشاخه فروش</b>مدیریت تیم و عملکرد</div><div class="node"><b>معرف</b>دعوت فروشنده با کد اختصاصی</div><div class="node"><b>فروشنده</b>فروش کالا و دریافت پورسانت</div></div>
+<p class="note">پورسانت هر سطح فقط از سهم بازاریابی مصوب و فروش قطعی پرداخت می‌شود؛ پرداخت بابت صرف عضوگیری تعریف نمی‌شود.</p></section>
+<section class="panel"><h2>افزودن فروشنده (پیش‌نمایش)</h2><div class="grid2"><div><label>نام فروشنده</label><input id="sellerName" placeholder="نام و نام خانوادگی"></div><div><label>کد معرف</label><input id="refCode" placeholder="مثلاً AZN-1001"></div></div><button style="width:100%;margin-top:10px" disabled>ثبت فروشنده پس از فعال‌شدن سرور</button><p class="note">ثبت‌نام واقعی با احراز هویت، کد معرف و رابطه والد/زیرمجموعه در پایگاه داده انجام می‌شود.</p></section>
+<section class="panel"><h2>گزارش فروش و تسویه</h2><table class="table"><thead><tr><th>شاخص</th><th>وضعیت</th></tr></thead><tbody><tr><td>سفارش‌های تأییدشده</td><td>۰</td></tr><tr><td>پورسانت قابل پرداخت</td><td>۰ تومان</td></tr><tr><td>درخواست تسویه</td><td>۰</td></tr><tr><td>تأمین‌کنندگان متصل</td><td>در انتظار اتصال</td></tr></tbody></table><p class="note">تا زمان تکمیل اتصال، هیچ عددی به‌عنوان فروش یا درآمد واقعی ثبت نمی‌شود.</p></section>
+<footer class="note" style="text-align:center;padding:5px">A.Z.N BUSINESS PRO · نسخه آغازین</footer>
+</main>
+<script>
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+function calculate(){let p=+document.getElementById('price').value||0;let a=['seller','referrer','leader','business'].reduce((s,id)=>s+(+document.getElementById(id).value||0),0);let rem=p-a;let out='مجموع سهم‌های تعریف‌شده: '+fa(a)+' تومان. ';out+=rem>=0?'مانده برای تأمین‌کننده و هزینه‌ها: '+fa(rem)+' تومان.':'خطا: مجموع پورسانت از قیمت فروش بیشتر است؛ سهم‌ها را اصلاح کنید.';document.getElementById('calcResult').textContent=out;document.getElementById('calcResult').className=rem>=0?'note good':'note gold';}
+function resetCalc(){document.getElementById('price').value=5000000;document.getElementById('seller').value=300000;document.getElementById('referrer').value=150000;document.getElementById('leader').value=100000;document.getElementById('business').value=200000;calculate();}
+function goBack(){if(history.length>1)history.back();else location.href='file:///android_asset/index.html';}
+calculate();
+</script></body></html>
