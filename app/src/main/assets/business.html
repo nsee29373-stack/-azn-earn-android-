@@ -1,96 +1,800 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#071426"><title>A.Z.N BUSINESS PRO</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#071426">
+<title>A.Z.N BUSINESS PRO</title>
 <style>
 :root{--bg:#071426;--panel:#10243b;--line:#294966;--cyan:#00d7f5;--green:#32d69a;--muted:#a9bfd3;--red:#ff6677}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f8fc;font:13px Tahoma,Arial;padding:10px}main{max-width:980px;margin:auto}
-header,.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}
-.brand{font-size:20px;font-weight:bold;color:var(--cyan)}h2{font-size:15px;color:var(--cyan);margin:4px 0 12px}h3{font-size:13px;margin:4px 0 9px;color:#eaf8ff}
-label{display:block;color:var(--muted);font-size:11px;margin-top:8px}input,select,textarea,button{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #355875;background:#081a2e;color:white;font:12px Tahoma}
-textarea{min-height:60px}button{background:#1b3a58;font-weight:bold;cursor:pointer}.primary{background:#00c9e8;color:#001723;border-color:#00c9e8}.good{background:#176348}.bad{background:#71313a}.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:100px}.active{background:var(--cyan);color:#001723}
-.note{font-size:11px;color:var(--muted);line-height:1.9}.status{background:#302b1d;border-radius:9px;padding:10px;line-height:1.9;margin:9px 0}.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.item b{color:var(--cyan)}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.pill{display:inline-block;border-radius:20px;background:#25415c;padding:4px 8px;font-size:10px}.price{color:var(--green);font-weight:bold;font-size:15px}.product{display:grid;grid-template-columns:90px 1fr;gap:10px}.product img{width:90px;height:90px;object-fit:cover;border-radius:9px;background:#071426}.qty{display:flex;gap:5px;align-items:center}.qty button{width:35px;padding:7px}.qty span{min-width:24px;text-align:center}.sticky{position:sticky;bottom:5px;background:#071426;border:1px solid var(--line);padding:8px;border-radius:10px}
-@media(max-width:420px){.grid{grid-template-columns:1fr}.product{grid-template-columns:74px 1fr}.product img{width:74px;height:74px}}
-</style></head>
-<body><main>
-<header><div class="brand">A.Z.N BUSINESS PRO</div><div class="note">فروشگاه مرکزی · شبکه فروشندگان · مدیریت مرکزی</div></header>
-<div id="message" class="status">فروشگاه برای همه قابل مشاهده است. مشتری برای ساخت سبد خرید به حساب کاربری نیاز ندارد.</div>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f4f8fc;font:13px Tahoma,Arial;padding:10px}
+main{max-width:980px;margin:auto}
+header,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}
+.brand{font-size:20px;font-weight:bold;color:var(--cyan)}
+h2{font-size:15px;color:var(--cyan);margin:4px 0 12px}
+h3{font-size:13px;margin:4px 0 9px;color:#eaf8ff}
+label{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+input,select,textarea,button{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #355875;background:#081a2e;color:white;font:12px Tahoma}
+textarea{min-height:60px}
+button{background:#1b3a58;font-weight:bold;cursor:pointer}
+.primary{background:#00c9e8;color:#001723;border-color:#00c9e8}
+.good{background:#176348}
+.bad{background:#71313a}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:100px}
+.active{background:var(--cyan);color:#001723}
+.note{font-size:11px;color:var(--muted);line-height:1.9}
+.status{background:#302b1d;border-radius:9px;padding:10px;line-height:1.9;margin:9px 0}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.item b{color:var(--cyan)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
 
-<section class="panel" id="storePanel">
-<div class="row"><h2 style="flex:2">فروشگاه محصولات</h2><button style="flex:1" onclick="showCart()">سبد خرید (<span id="cartCount">0</span>)</button></div>
-<div class="grid"><input id="search" placeholder="جست‌وجوی محصول" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">همه دسته‌ها</option><option value="apparel">پوشاک</option><option value="bags_shoes">کیف و کفش</option><option value="electrical">لوازم برقی</option><option value="electronics">لوازم الکترونیکی</option><option value="home_kitchen">خانه و آشپزخانه</option><option value="automotive">خودرو</option><option value="construction">ساختمان</option><option value="steel">آهن‌آلات</option><option value="cabinet_hardware">کابینت و یراق</option><option value="wood">چوب</option></select></div>
-<div id="products" class="note">در حال دریافت کالاها…</div>
+<header>
+<div class="brand">A.Z.N BUSINESS PRO</div>
+<div class="note">پنل اختصاصی مدیر و شبکه فروشندگان</div>
+</header>
+
+<div id="message" class="status">
+برای ورود مدیر یا فروشنده، اطلاعات حساب را وارد کنید.
+</div>
+
+<section class="panel" id="accountPanel">
+<h2>ورود و عضویت شبکه فروش</h2>
+<div class="note">
+این بخش فقط برای مدیر و فروشندگان است.
+مشتری عادی برای خرید نیازی به ایمیل و رمز ندارد.
+حساب فروشنده پس از تأیید مدیر فعال می‌شود.
+</div>
+
+<div class="grid">
+<div>
+<label>ایمیل مدیر یا فروشنده</label>
+<input id="email" type="email" dir="ltr" autocomplete="username">
+</div>
+<div>
+<label>رمز عبور</label>
+<input id="password" type="password" dir="ltr" autocomplete="current-password">
+</div>
+</div>
+
+<div class="grid">
+<button class="primary" onclick="login()">ورود مدیر / فروشنده</button>
+<button onclick="signup()">ثبت‌نام درخواست فروشندگی</button>
+</div>
+
+<div id="joinBox" class="hidden item">
+<h3>درخواست عضویت در شبکه فروش</h3>
+<label>نام نمایشی</label>
+<input id="joinName">
+<label>نوع حساب</label>
+<select id="joinRole">
+<option value="seller">فروشنده</option>
+<option value="leader">سرگروه فروش</option>
+</select>
+<button class="primary" onclick="submitJoin()">ارسال برای تأیید مدیر</button>
+<div id="joinStatus" class="note"></div>
+</div>
 </section>
 
-<section id="cartPanel" class="panel hidden"><div class="row"><h2>سبد خرید شما</h2><button onclick="closeCart()">بازگشت به فروشگاه</button></div><div id="cartItems"></div><div class="sticky"><div class="row"><b>جمع کل</b><b class="price" id="cartTotal">۰ ریال</b></div></div>
-<h3>اطلاعات تحویل سفارش</h3><label>نام و نام خانوادگی</label><input id="customerName" autocomplete="name"><label>شماره تماس</label><input id="customerPhone" type="tel" inputmode="tel"><label>نشانی کامل</label><textarea id="customerAddress"></textarea><label>توضیحات سفارش (اختیاری)</label><textarea id="customerNote"></textarea><button class="primary" onclick="checkout()">ثبت سفارش بدون حساب کاربری</button>
-<div class="note">ثبت سفارش به معنی ثبت درخواست خرید است؛ مدیر پس از بررسی موجودی و هماهنگی پرداخت، سفارش را تأیید می‌کند.</div></section>
-
-<section id="trackPanel" class="panel"><h2>پیگیری سفارش</h2><div class="grid"><input id="trackCode" placeholder="کد سفارش"><input id="trackPhone" placeholder="شماره تماس" inputmode="tel"></div><button onclick="trackOrder()">بررسی وضعیت سفارش</button><div id="trackResult" class="note"></div></section>
-
-<section class="panel" id="accountPanel"><h2>ورود و عضویت شبکه فروش</h2><div class="note">این بخش فقط برای مدیر و فروشندگان است. مشتری عادی نیازی به ایمیل و رمز ندارد. حساب فروشنده پس از تأیید مدیر فعال می‌شود.</div>
-<div class="grid"><div><label>ایمیل</label><input id="email" type="email" dir="ltr" autocomplete="username"></div><div><label>رمز عبور</label><input id="password" type="password" dir="ltr" autocomplete="current-password"></div></div>
-<div class="grid"><button class="primary" onclick="login()">ورود مدیر / فروشنده</button><button onclick="signup()">ثبت‌نام درخواست فروشندگی</button></div>
-<div id="joinBox" class="hidden item"><h3>درخواست عضویت در شبکه فروش</h3><label>نام نمایشی</label><input id="joinName"><label>نوع حساب</label><select id="joinRole"><option value="seller">فروشنده</option><option value="leader">سرگروه فروش</option></select><button class="primary" onclick="submitJoin()">ارسال برای تأیید مدیر</button><div id="joinStatus" class="note"></div></div>
+<section id="sellerPanel" class="panel hidden">
+<div class="row">
+<h2>پنل فروشنده</h2>
+<button onclick="logout()">خروج</button>
+</div>
+<div id="sellerInfo" class="item"></div>
+<button onclick="copyReferral()">کپی لینک اختصاصی فروش</button>
+<h3>سفارش‌های معرفی‌شده</h3>
+<div id="sellerOrders"></div>
+<h3>درآمد و پورسانت ثبت‌شده</h3>
+<div id="sellerWallet"></div>
 </section>
 
-<section id="sellerPanel" class="panel hidden"><div class="row"><h2>پنل فروشنده</h2><button onclick="logout()">خروج</button></div><div id="sellerInfo" class="item"></div><button onclick="copyReferral()">کپی لینک اختصاصی فروش</button><h3>سفارش‌های معرفی‌شده</h3><div id="sellerOrders"></div><h3>درآمد و پورسانت ثبت‌شده</h3><div id="sellerWallet"></div></section>
+<section id="adminPanel" class="panel hidden">
+<div class="row">
+<h2>پنل مدیریت مرکزی</h2>
+<button onclick="logout()">خروج مدیر</button>
+</div>
 
-<section id="adminPanel" class="panel hidden"><div class="row"><h2>پنل مدیریت مرکزی</h2><button onclick="logout()">خروج مدیر</button></div><div class="tabs"><button class="active" onclick="adminTab('productsAdmin',this)">محصولات</button><button onclick="adminTab('ordersAdmin',this)">سفارش‌ها</button><button onclick="adminTab('membersAdmin',this)">تأیید اعضا</button><button onclick="adminTab('reportsAdmin',this)">گزارش درآمد</button></div>
+<div class="tabs">
+<button class="active" onclick="adminTab('productsAdmin',this)">محصولات</button>
+<button onclick="adminTab('ordersAdmin',this)">سفارش‌ها</button>
+<button onclick="adminTab('membersAdmin',this)">تأیید اعضا</button>
+<button onclick="adminTab('reportsAdmin',this)">گزارش درآمد</button>
+</div>
+
 <div id="productsAdmin">
-<h3>بارگذاری محصول تأمین‌شده</h3><label>نام محصول</label><input id="pTitle"><label>فروشگاه / تأمین‌کننده عمده</label><select id="pSupplier"><option value="">در حال دریافت فهرست تأمین‌کنندگان…</option></select><div class="grid"><div><label>دسته‌بندی</label><select id="pCategory"><option value="apparel">پوشاک</option><option value="bags_shoes">کیف و کفش</option><option value="electrical">لوازم برقی</option><option value="electronics">لوازم الکترونیکی</option><option value="home_kitchen">خانه و آشپزخانه</option><option value="automotive">خودرو</option><option value="construction">ساختمان</option><option value="steel">آهن‌آلات</option><option value="cabinet_hardware">کابینت و یراق</option><option value="wood">چوب</option></select></div><div><label>موجودی (خالی = نامحدود)</label><input id="pStock" type="number" min="0"></div></div>
-<div class="grid"><div><label>قیمت تأمین / خرید (ریال)</label><input id="pCost" type="number" min="0"></div><div><label>قیمت فروش مشتری (ریال)</label><input id="pPrice" type="number" min="1"></div></div>
-<div class="grid"><div><label>سهم فروشنده از سود (%)</label><input id="pSellerPct" type="number" min="0" max="100" value="40"></div><div><label>سهم مدیر از سود (%)</label><input id="pBusinessPct" type="number" min="0" max="100" value="60"></div></div>
-<label>اگر تأمین‌کننده در فهرست نیست، نام او را اینجا ثبت کنید</label><input id="newSupplier" placeholder="نام بازار یا فروشگاه عمده (اختیاری)"><label>لینک تصویر</label><input id="pImage" dir="ltr" placeholder="https://..."><label>توضیحات</label><textarea id="pDescription"></textarea><div class="grid"><button class="primary" onclick="saveProduct(false)">ذخیره پیش‌نویس</button><button class="good" onclick="saveProduct(true)">ذخیره و انتشار</button></div>
-<h3>فهرست محصولات</h3><div id="adminProducts"></div></div>
-<div id="ordersAdmin" class="hidden"><h3>سفارش‌های مشتریان</h3><div id="adminOrders"></div></div>
-<div id="membersAdmin" class="hidden"><h3>درخواست عضویت فروشندگان</h3><div id="joinRequests"></div><h3>اعضای فعال شبکه</h3><div id="membersList"></div></div>
-<div id="reportsAdmin" class="hidden"><h3>گزارش پورسانت و درآمد ثبت‌شده</h3><div id="adminReport"></div></div>
+<h3>بارگذاری محصول تأمین‌شده</h3>
+<label>نام محصول</label>
+<input id="pTitle">
+
+<label>فروشگاه / تأمین‌کننده عمده</label>
+<select id="pSupplier">
+<option value="">در حال دریافت فهرست تأمین‌کنندگان…</option>
+</select>
+
+<div class="grid">
+<div>
+<label>دسته‌بندی</label>
+<select id="pCategory">
+<option value="apparel">پوشاک</option>
+<option value="bags_shoes">کیف و کفش</option>
+<option value="electrical">لوازم برقی</option>
+<option value="electronics">لوازم الکترونیکی</option>
+<option value="home_kitchen">خانه و آشپزخانه</option>
+<option value="automotive">خودرو</option>
+<option value="construction">ساختمان</option>
+<option value="steel">آهن‌آلات</option>
+<option value="cabinet_hardware">کابینت و یراق</option>
+<option value="wood">چوب</option>
+</select>
+</div>
+<div>
+<label>موجودی (خالی = نامحدود)</label>
+<input id="pStock" type="number" min="0">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>قیمت تأمین / خرید (ریال)</label>
+<input id="pCost" type="number" min="0">
+</div>
+<div>
+<label>قیمت فروش مشتری (ریال)</label>
+<input id="pPrice" type="number" min="1">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>سهم فروشنده از سود (%)</label>
+<input id="pSellerPct" type="number" min="0" max="100" value="40">
+</div>
+<div>
+<label>سهم مدیر از سود (%)</label>
+<input id="pBusinessPct" type="number" min="0" max="100" value="60">
+</div>
+</div>
+
+<label>اگر تأمین‌کننده در فهرست نیست، نام او را اینجا ثبت کنید</label>
+<input id="newSupplier" placeholder="نام بازار یا فروشگاه عمده">
+
+<label>لینک تصویر</label>
+<input id="pImage" dir="ltr" placeholder="https://...">
+
+<label>توضیحات</label>
+<textarea id="pDescription"></textarea>
+
+<div class="grid">
+<button class="primary" onclick="saveProduct(false)">ذخیره پیش‌نویس</button>
+<button class="good" onclick="saveProduct(true)">ذخیره و انتشار</button>
+</div>
+
+<h3>فهرست محصولات</h3>
+<div id="adminProducts"></div>
+</div>
+
+<div id="ordersAdmin" class="hidden">
+<h3>سفارش‌های مشتریان</h3>
+<div id="adminOrders"></div>
+</div>
+
+<div id="membersAdmin" class="hidden">
+<h3>درخواست عضویت فروشندگان</h3>
+<div id="joinRequests"></div>
+<h3>اعضای فعال شبکه</h3>
+<div id="membersList"></div>
+</div>
+
+<div id="reportsAdmin" class="hidden">
+<h3>گزارش پورسانت و درآمد ثبت‌شده</h3>
+<div id="adminReport"></div>
+</div>
 </section>
+
 </main>
+
 <script>
-const BASE='https://mzyhwknkfravyfgismmn.supabase.co',KEY='sb_publishable_quIHzAWNxQUpKSEaUFtfnA_wB4wM7DE';
-const SESSION_KEY='azn_business_session_v3',CART_KEY='azn_guest_cart_v3',REF_KEY='azn_store_referral_v3';
+const BASE='https://mzyhwknkfravyfgismmn.supabase.co';
+const KEY='sb_publishable_quIHzAWNxQUpKSEaUFtfnA_wB4wM7DE';
+const SESSION_KEY='azn_business_session_v3';
+
 const $=id=>document.getElementById(id);
-let session=null,authUser=null,profile=null,products=[],cart={},refCode='',referralUrl='';
-const labels={apparel:'پوشاک',bags_shoes:'کیف و کفش',electrical:'لوازم برقی',electronics:'لوازم الکترونیکی',home_kitchen:'خانه و آشپزخانه',automotive:'خودرو',construction:'ساختمان',steel:'آهن‌آلات',cabinet_hardware:'کابینت و یراق',wood:'چوب'};
-function message(t,bad=false){$('message').textContent=t;$('message').style.borderColor=bad?'#ff6677':'#32d69a'}
-function headers(){return {apikey:KEY,Authorization:'Bearer '+(session?.access_token||KEY),'Content-Type':'application/json',Prefer:'return=representation'}}
-async function api(path,method='GET',body,prefer){let h=headers();if(prefer)h.Prefer=prefer;let r=await fetch(BASE+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});let t=await r.text(),d;try{d=t?JSON.parse(t):null}catch{d=t}if(!r.ok)throw Error(d?.message||d?.hint||JSON.stringify(d));return d}
-async function rpc(name,args){return api('/rest/v1/rpc/'+name,'POST',args)}
-function money(n){return Number(n||0).toLocaleString('fa-IR')+' ریال'}
-function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function validUrl(v){try{return ['http:','https:'].includes(new URL(v).protocol)}catch{return false}}
-function readCart(){try{cart=JSON.parse(localStorage.getItem(CART_KEY)||'{}')}catch{cart={}}}
-function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));updateCartCount()}
-function updateCartCount(){$('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+Number(b||0),0).toLocaleString('fa-IR')}
-function initReferral(){let p=new URLSearchParams(location.search).get('ref');if(p){refCode=p.trim().toUpperCase();localStorage.setItem(REF_KEY,refCode)}else refCode=localStorage.getItem(REF_KEY)||'';if(refCode)message('این خرید با کد معرفی فروشنده '+refCode+' ثبت خواهد شد.')}
-async function loadProducts(){try{products=await api('/rest/v1/azn_business_products?select=*&is_active=eq.true&order=is_featured.desc,created_at.desc');renderProducts()}catch(e){$('products').textContent='خطا در دریافت کالا: '+e.message}}
-function renderProducts(){let box=$('products');box.innerHTML='';let q=($('search').value||'').trim().toLowerCase(),cat=$('category').value;let list=products.filter(p=>(!q||(p.title+' '+(p.description||'')).toLowerCase().includes(q))&&(!cat||p.category===cat));if(!list.length){box.textContent='در حال حاضر محصول منتشرشده‌ای وجود ندارد.';return}list.forEach(p=>{let d=document.createElement('div');d.className='item product';let im=document.createElement('img');im.alt=p.title;if(validUrl(p.image_url||''))im.src=p.image_url;let body=document.createElement('div');let b=document.createElement('b');b.textContent=p.title;let price=document.createElement('div');price.className='price';price.textContent=money(p.price);let desc=document.createElement('p');desc.className='note';desc.textContent=p.description||labels[p.category]||'';let btn=document.createElement('button');btn.className='primary';btn.textContent='افزودن به سبد خرید';btn.onclick=()=>{cart[p.id]=(cart[p.id]||0)+1;saveCart();message('محصول به سبد خرید اضافه شد.')};body.append(b,price,desc,btn);d.append(im,body);box.append(d)})}
-function showCart(){$('storePanel').classList.add('hidden');$('trackPanel').classList.add('hidden');$('cartPanel').classList.remove('hidden');renderCart()}
-function closeCart(){$('cartPanel').classList.add('hidden');$('storePanel').classList.remove('hidden');$('trackPanel').classList.remove('hidden')}
-function renderCart(){let box=$('cartItems');box.innerHTML='';let total=0;Object.entries(cart).forEach(([id,qty])=>{let p=products.find(x=>x.id===id);if(!p){delete cart[id];return}let q=Number(qty)||0;total+=Number(p.price)*q;let d=document.createElement('div');d.className='item';let b=document.createElement('b');b.textContent=p.title;let pr=document.createElement('div');pr.className='price';pr.textContent=money(Number(p.price)*q);let controls=document.createElement('div');controls.className='qty';let minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{cart[id]=Math.max(0,q-1);if(!cart[id])delete cart[id];saveCart();renderCart()};let num=document.createElement('span');num.textContent=q.toLocaleString('fa-IR');let plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>{cart[id]=q+1;saveCart();renderCart()};let del=document.createElement('button');del.className='bad';del.textContent='حذف';del.onclick=()=>{delete cart[id];saveCart();renderCart()};controls.append(minus,num,plus,del);d.append(b,pr,controls);box.append(d)});$('cartTotal').textContent=money(total);saveCart();if(!Object.keys(cart).length)box.textContent='سبد خرید شما خالی است.'}
-async function checkout(){let items=Object.entries(cart).filter(([id,q])=>products.some(p=>p.id===id)&&Number(q)>0).map(([product_id,quantity])=>({product_id,quantity:Number(quantity)}));if(!items.length)return message('سبد خرید خالی است.',true);let args={p_customer_name:$('customerName').value.trim(),p_customer_phone:$('customerPhone').value.trim(),p_customer_address:$('customerAddress').value.trim(),p_customer_note:$('customerNote').value.trim()||null,p_referral_code:refCode||null,p_items:items};try{let r=await rpc('azn_business_place_guest_order',args);cart={};saveCart();$('cartItems').innerHTML='<div class="item"><b>سفارش شما ثبت شد.</b><p>کد پیگیری: <b>'+safe(r.checkout_id)+'</b></p><p>مبلغ کل: '+money(r.total)+'</p><p class="note">این کد را برای پیگیری نگه دارید.</p></div>';$('cartTotal').textContent=money(r.total);message('سفارش با موفقیت ثبت شد. مدیر برای تأیید و هماهنگی پرداخت آن را بررسی می‌کند.')}catch(e){message('ثبت سفارش انجام نشد: '+e.message,true)}}
-async function trackOrder(){try{let r=await rpc('azn_business_track_guest_order',{p_checkout_id:$('trackCode').value.trim(),p_customer_phone:$('trackPhone').value.trim()});$('trackResult').textContent='وضعیت: '+r.status+' | مبلغ: '+money(r.total)+' | تعداد ردیف کالا: '+r.items}catch(e){$('trackResult').textContent='پیگیری ناموفق: '+e.message}}
-async function signup(){let email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8)return message('ایمیل معتبر و رمز حداقل ۸ کاراکتری وارد کنید.',true);try{let r=await fetch(BASE+'/auth/v1/signup',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});let d=await r.json();if(!r.ok)throw Error(d.msg||d.message||JSON.stringify(d));message('درخواست حساب ثبت شد. اگر تأیید ایمیل فعال است، ایمیل را تأیید کنید؛ سپس وارد شوید و درخواست فروشندگی را ارسال کنید.')}catch(e){message('ثبت‌نام ناموفق: '+e.message,true)}}
-async function login(){try{let r=await fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});let d=await r.json();if(!r.ok)throw Error(d.msg||d.message||JSON.stringify(d));session=d;localStorage.setItem(SESSION_KEY,JSON.stringify(session));await startAccount()}catch(e){message('ورود ناموفق: '+e.message,true)}}
-async function startAccount(){authUser=await api('/auth/v1/user');let a=await api('/rest/v1/azn_business_profiles?select=*&user_id=eq.'+encodeURIComponent(authUser.id));profile=a[0]||null;$('accountPanel').classList.add('hidden');if(profile?.role==='admin'&&profile.is_active){$('adminPanel').classList.remove('hidden');$('sellerPanel').classList.add('hidden');message('ورود مدیر اصلی انجام شد.');await loadAdmin()}else if(profile&&(profile.role==='seller'||profile.role==='leader')&&profile.is_active){$('sellerPanel').classList.remove('hidden');$('adminPanel').classList.add('hidden');await loadSeller()}else{$('joinBox').classList.remove('hidden');$('joinName').value=authUser.user_metadata?.display_name||authUser.email?.split('@')[0]||'';let req=await api('/rest/v1/azn_business_access_requests?select=*&user_id=eq.'+encodeURIComponent(authUser.id));if(req.length){$('joinStatus').textContent='وضعیت درخواست: '+req[0].status+(req[0].admin_note?' | توضیح مدیر: '+req[0].admin_note:'')}else $('joinStatus').textContent='برای فعال‌شدن حساب فروشندگی، درخواست را ارسال کنید.';message('این حساب هنوز توسط مدیر برای شبکه فروش تأیید نشده است.')}} 
-async function submitJoin(){try{let r=await rpc('azn_business_submit_access_request',{p_display_name:$('joinName').value.trim(),p_requested_role:$('joinRole').value});$('joinStatus').textContent='درخواست شما برای بررسی مدیر ارسال شد. پس از تأیید، از همین حساب وارد پنل فروشنده می‌شوید.';message('درخواست عضویت ارسال شد.')}catch(e){message('ارسال درخواست ناموفق: '+e.message,true)}}
-async function loadSeller(){let name=profile.display_name||'فروشنده';$('sellerInfo').innerHTML='<b>'+safe(name)+'</b><p class="note">نقش: '+safe(profile.role)+' | کد معرفی: '+safe(profile.referral_code)+'</p>';referralUrl=location.origin+location.pathname+'?ref='+encodeURIComponent(profile.referral_code);let orders=await api('/rest/v1/azn_business_orders?select=*&seller_user_id=eq.'+profile.user_id+'&order=created_at.desc');let box=$('sellerOrders');box.innerHTML='';if(!orders.length)box.textContent='هنوز سفارشی با لینک شما ثبت نشده است.';orders.forEach(o=>{let d=document.createElement('div');d.className='item';d.textContent='سفارش '+o.checkout_id+' · '+money(o.sale_amount)+' · '+o.status;box.append(d)});let ledger=await api('/rest/v1/azn_business_wallet_ledger?select=*&user_id=eq.'+profile.user_id+'&order=created_at.desc');let total=ledger.reduce((s,x)=>s+(x.entry_type==='credit'?Number(x.amount):-Number(x.amount)),0);$('sellerWallet').textContent='موجودی پورسانت ثبت‌شده: '+money(total)+' | تعداد تراکنش: '+ledger.length}
-async function copyReferral(){if(!/^https?:$/.test(location.protocol)){message('برای ساخت لینک قابل اشتراک، فروشگاه باید از آدرس عمومی وب باز شود؛ نسخه فعلی داخل APK اجرا می‌شود.',true);return}try{await navigator.clipboard.writeText(referralUrl);message('لینک اختصاصی فروش کپی شد.')}catch(e){message('لینک اختصاصی: '+referralUrl)}}
-function adminTab(id,btn){['productsAdmin','ordersAdmin','membersAdmin','reportsAdmin'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('#adminPanel .tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
-async function saveProduct(publish){let title=$('pTitle').value.trim(),cost=Number($('pCost').value),price=Number($('pPrice').value),sellerPct=Number($('pSellerPct').value),businessPct=Number($('pBusinessPct').value),image=$('pImage').value.trim(),stock=$('pStock').value.trim();if(!title||$('pCost').value===''||$('pPrice').value===''||cost<0||price<=0||price<cost)return message('نام کالا، قیمت‌های معتبر و قیمت فروش برابر یا بیشتر از قیمت خرید لازم است.',true);if(sellerPct<0||businessPct<0||sellerPct+businessPct!==100)return message('مجموع سهم فروشنده و مدیر باید دقیقاً ۱۰۰ درصد باشد.',true);if(image&&!validUrl(image))return message('لینک تصویر معتبر نیست.',true);try{let supplierId=$('pSupplier').value;if(!supplierId){let supplierName=$('newSupplier').value.trim();if(!supplierName)return message('یک تأمین‌کننده انتخاب کنید یا نام تأمین‌کننده جدید را وارد کنید.',true);let sr=await api('/rest/v1/azn_business_suppliers','POST',{name:supplierName,category:$('pCategory').value,contact_info:null,is_active:true,verification_status:'verified'},'return=representation');supplierId=sr[0].id;}let row=await api('/rest/v1/azn_business_products','POST',{supplier_id:supplierId,title,category:$('pCategory').value,cost_price:cost,price,currency:'IRR',image_url:image||null,description:$('pDescription').value||null,stock_quantity:stock===''?null:Number(stock),is_active:publish,published_at:publish?new Date().toISOString():null},'return=representation');let p=row[0];await api('/rest/v1/azn_business_commission_rules?on_conflict=product_id','POST',{product_id:p.id,seller_pct,referrer_pct:0,leader_pct:0,business_pct:businessPct,is_active:true},'resolution=merge-duplicates,return=representation');message(publish?'محصول ذخیره و در فروشگاه منتشر شد.':'پیش‌نویس محصول ذخیره شد.');['pTitle','pCost','pPrice','pStock','pImage','pDescription'].forEach(id=>$(id).value='');await loadAdminProducts();await loadProducts()}catch(e){message('ذخیره محصول ناموفق: '+e.message,true)}}
-async function toggleProduct(id,on){try{await api('/rest/v1/azn_business_products?id=eq.'+id,'PATCH',{is_active:on,published_at:on?new Date().toISOString():null,updated_at:new Date().toISOString()});await loadAdminProducts();await loadProducts();message(on?'محصول منتشر شد.':'محصول از فروشگاه برداشته شد.')}catch(e){message(e.message,true)}}
-async function loadAdminProducts(){let suppliers=await api('/rest/v1/azn_business_suppliers?select=id,name&is_active=eq.true&order=name');$('pSupplier').innerHTML='<option value="">انتخاب تأمین‌کننده</option>';suppliers.forEach(s=>{let o=document.createElement('option');o.value=s.id;o.textContent=s.name;$('pSupplier').append(o)});let a=await api('/rest/v1/azn_business_products?select=*&order=created_at.desc'),box=$('adminProducts');box.innerHTML='';a.forEach(p=>{let d=document.createElement('div');d.className='item';let b=document.createElement('b');b.textContent=p.title;let z=document.createElement('p');z.className='note';z.textContent='خرید: '+money(p.cost_price)+' | فروش: '+money(p.price)+' | '+(p.is_active?'منتشرشده':'پیش‌نویس');let btn=document.createElement('button');btn.className=p.is_active?'bad':'good';btn.textContent=p.is_active?'عدم انتشار':'انتشار';btn.onclick=()=>toggleProduct(p.id,!p.is_active);d.append(b,z,btn);box.append(d)})}
-async function loadAdminOrders(){let a=await api('/rest/v1/azn_business_orders?select=*&order=created_at.desc&limit=100'),groups={};a.forEach(o=>(groups[o.checkout_id||o.id]??=[]).push(o));let box=$('adminOrders');box.innerHTML='';if(!a.length){box.textContent='هنوز سفارشی ثبت نشده است.';return}Object.entries(groups).forEach(([key,rows])=>{let d=document.createElement('div');d.className='item';let first=rows[0],total=rows.reduce((s,x)=>s+Number(x.sale_amount),0);let b=document.createElement('b');b.textContent='سفارش '+key;let p=document.createElement('p');p.className='note';p.textContent='مشتری: '+first.customer_name+' | تماس: '+first.customer_phone+' | نشانی: '+first.customer_address+' | مبلغ: '+money(total)+' | وضعیت: '+first.status;let items=document.createElement('p');items.className='note';items.textContent=rows.map(x=>x.quantity+' × '+x.product_id).join('، ');d.append(b,p,items);if(first.status==='pending'){let row=document.createElement('div');row.className='grid';let ok=document.createElement('button');ok.className='good';ok.textContent='تأیید سفارش و ثبت پورسانت';ok.onclick=()=>setCheckoutStatus(key,'confirmed');let no=document.createElement('button');no.className='bad';no.textContent='لغو سفارش و برگشت موجودی';no.onclick=()=>setCheckoutStatus(key,'cancelled');row.append(ok,no);d.append(row)}box.append(d)})}
-async function setCheckoutStatus(id,status){if(!confirm(status==='confirmed'?'سفارش تأیید شود و پورسانت بر اساس سود ثبت شود؟':'سفارش لغو و موجودی کالا برگردانده شود؟'))return;try{await rpc('azn_business_admin_set_checkout_status',{p_checkout_id:id,p_status:status,p_admin_note:null});message('وضعیت سفارش به‌روزرسانی شد.');await loadAdminOrders();await loadAdminReport()}catch(e){message('تغییر وضعیت ناموفق: '+e.message,true)}}
-async function loadJoinRequests(){let a=await api('/rest/v1/azn_business_access_requests?select=*&status=eq.pending&order=created_at.asc'),box=$('joinRequests');box.innerHTML='';if(!a.length)box.textContent='درخواست در انتظار وجود ندارد.';a.forEach(x=>{let d=document.createElement('div');d.className='item';let b=document.createElement('b');b.textContent=x.display_name;let p=document.createElement('p');p.className='note';p.textContent=x.requested_role+' | '+x.user_id;let note=document.createElement('input');note.placeholder='یادداشت مدیر (اختیاری)';let row=document.createElement('div');row.className='grid';let yes=document.createElement('button');yes.className='good';yes.textContent='تأیید عضویت';yes.onclick=()=>reviewMember(x.user_id,true,note.value);let no=document.createElement('button');no.className='bad';no.textContent='رد درخواست';no.onclick=()=>reviewMember(x.user_id,false,note.value);row.append(yes,no);d.append(b,p,note,row);box.append(d)});let m=await api('/rest/v1/azn_business_profiles?select=user_id,display_name,role,referral_code,is_active&order=created_at.desc');$('membersList').innerHTML='';m.forEach(x=>{let d=document.createElement('div');d.className='item';d.textContent=x.display_name+' · '+x.role+' · '+x.referral_code+' · '+(x.is_active?'فعال':'غیرفعال');$('membersList').append(d)})}
-async function reviewMember(id,approve,note){try{await rpc('azn_business_admin_review_access',{p_user_id:id,p_approve:approve,p_admin_note:note||null});message(approve?'عضویت تأیید شد و کد معرفی ایجاد شد.':'درخواست عضویت رد شد.');await loadJoinRequests()}catch(e){message('بررسی درخواست ناموفق: '+e.message,true)}}
-async function loadAdminReport(){let a=await api('/rest/v1/azn_business_commissions?select=*&order=created_at.desc&limit=500');let total=a.reduce((s,x)=>s+Number(x.amount),0),seller=a.filter(x=>x.commission_type==='seller').reduce((s,x)=>s+Number(x.amount),0),business=a.filter(x=>x.commission_type==='business').reduce((s,x)=>s+Number(x.amount),0);$('adminReport').innerHTML='';[['کل پورسانت ثبت‌شده',total],['سهم فروشندگان',seller],['سهم مدیر',business]].forEach(([t,v])=>{let d=document.createElement('div');d.className='item';d.textContent=t+': '+money(v);$('adminReport').append(d)})}
-async function loadAdmin(){await Promise.all([loadAdminProducts(),loadAdminOrders(),loadJoinRequests(),loadAdminReport()])}
-function logout(){localStorage.removeItem(SESSION_KEY);session=null;authUser=null;profile=null;$('adminPanel').classList.add('hidden');$('sellerPanel').classList.add('hidden');$('accountPanel').classList.remove('hidden');$('joinBox').classList.add('hidden');message('از حساب خارج شدید. فروشگاه عمومی همچنان در دسترس است.')}
-try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{session=null}
-readCart();updateCartCount();initReferral();loadProducts();if(session?.access_token){startAccount().catch(e=>{localStorage.removeItem(SESSION_KEY);session=null;message('نشست قبلی معتبر نیست؛ دوباره وارد شوید. '+e.message,true)})}
-</script></body></html>
+
+let session=null;
+let authUser=null;
+let profile=null;
+let referralUrl='';
+
+function message(t,bad=false){
+$('message').textContent=t;
+$('message').style.borderColor=bad?'#ff6677':'#32d69a';
+}
+
+function headers(){
+return {
+apikey:KEY,
+Authorization:'Bearer '+(session?.access_token||KEY),
+'Content-Type':'application/json',
+Prefer:'return=representation'
+};
+}
+
+async function api(path,method='GET',body,prefer){
+let h=headers();
+if(prefer)h.Prefer=prefer;
+let r=await fetch(BASE+path,{
+method,
+headers:h,
+body:body===undefined?undefined:JSON.stringify(body)
+});
+let t=await r.text();
+let d;
+try{d=t?JSON.parse(t):null}catch{d=t}
+if(!r.ok)throw Error(d?.message||d?.hint||JSON.stringify(d));
+return d;
+}
+
+async function rpc(name,args){
+return api('/rest/v1/rpc/'+name,'POST',args);
+}
+
+function money(n){
+return Number(n||0).toLocaleString('fa-IR')+' ریال';
+}
+
+function safe(v){
+return String(v??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function validUrl(v){
+try{return ['http:','https:'].includes(new URL(v).protocol)}
+catch{return false}
+}
+
+async function signup(){
+let email=$('email').value.trim();
+let password=$('password').value;
+
+if(!email||password.length<8)
+return message('ایمیل معتبر و رمز حداقل ۸ کاراکتری وارد کنید.',true);
+
+try{
+let r=await fetch(BASE+'/auth/v1/signup',{
+method:'POST',
+headers:{apikey:KEY,'Content-Type':'application/json'},
+body:JSON.stringify({email,password})
+});
+let d=await r.json();
+if(!r.ok)throw Error(d.msg||d.message||JSON.stringify(d));
+
+message('درخواست حساب ثبت شد. اگر تأیید ایمیل فعال است، ایمیل را تأیید کنید؛ سپس وارد شوید و درخواست فروشندگی را ارسال کنید.');
+}catch(e){
+message('ثبت‌نام ناموفق: '+e.message,true);
+}
+}
+
+async function login(){
+try{
+let r=await fetch(BASE+'/auth/v1/token?grant_type=password',{
+method:'POST',
+headers:{apikey:KEY,'Content-Type':'application/json'},
+body:JSON.stringify({
+email:$('email').value.trim(),
+password:$('password').value
+})
+});
+let d=await r.json();
+if(!r.ok)throw Error(d.msg||d.message||JSON.stringify(d));
+
+session=d;
+localStorage.setItem(SESSION_KEY,JSON.stringify(session));
+await startAccount();
+}catch(e){
+message('ورود ناموفق: '+e.message,true);
+}
+}
+
+async function startAccount(){
+authUser=await api('/auth/v1/user');
+
+let a=await api(
+'/rest/v1/azn_business_profiles?select=*&user_id=eq.'+
+encodeURIComponent(authUser.id)
+);
+
+profile=a[0]||null;
+$('accountPanel').classList.add('hidden');
+
+if(profile?.role==='admin'&&profile.is_active){
+$('adminPanel').classList.remove('hidden');
+$('sellerPanel').classList.add('hidden');
+message('ورود مدیر اصلی انجام شد.');
+await loadAdmin();
+
+}else if(
+profile&&
+(profile.role==='seller'||profile.role==='leader')&&
+profile.is_active
+){
+$('sellerPanel').classList.remove('hidden');
+$('adminPanel').classList.add('hidden');
+await loadSeller();
+
+}else{
+$('joinBox').classList.remove('hidden');
+$('joinName').value=
+authUser.user_metadata?.display_name||
+authUser.email?.split('@')[0]||'';
+
+let req=await api(
+'/rest/v1/azn_business_access_requests?select=*&user_id=eq.'+
+encodeURIComponent(authUser.id)
+);
+
+if(req.length){
+$('joinStatus').textContent=
+'وضعیت درخواست: '+req[0].status+
+(req[0].admin_note?' | توضیح مدیر: '+req[0].admin_note:'');
+}else{
+$('joinStatus').textContent='برای فعال‌شدن حساب فروشندگی، درخواست را ارسال کنید.';
+}
+
+message('این حساب هنوز توسط مدیر برای شبکه فروش تأیید نشده است.');
+}
+}
+
+async function submitJoin(){
+try{
+await rpc('azn_business_submit_access_request',{
+p_display_name:$('joinName').value.trim(),
+p_requested_role:$('joinRole').value
+});
+
+$('joinStatus').textContent=
+'درخواست شما برای بررسی مدیر ارسال شد. پس از تأیید، از همین حساب وارد پنل فروشنده می‌شوید.';
+
+message('درخواست عضویت ارسال شد.');
+}catch(e){
+message('ارسال درخواست ناموفق: '+e.message,true);
+}
+}
+
+async function loadSeller(){
+let name=profile.display_name||'فروشنده';
+
+$('sellerInfo').innerHTML=
+'<b>'+safe(name)+'</b><p class="note">نقش: '+
+safe(profile.role)+' | کد معرفی: '+
+safe(profile.referral_code)+'</p>';
+
+referralUrl=location.origin+location.pathname+
+'?ref='+encodeURIComponent(profile.referral_code);
+
+let orders=await api(
+'/rest/v1/azn_business_orders?select=*&seller_user_id=eq.'+
+profile.user_id+'&order=created_at.desc'
+);
+
+let box=$('sellerOrders');
+box.innerHTML='';
+
+if(!orders.length)
+box.textContent='هنوز سفارشی با لینک شما ثبت نشده است.';
+
+orders.forEach(o=>{
+let d=document.createElement('div');
+d.className='item';
+d.textContent='سفارش '+o.checkout_id+' · '+
+money(o.sale_amount)+' · '+o.status;
+box.append(d);
+});
+
+let ledger=await api(
+'/rest/v1/azn_business_wallet_ledger?select=*&user_id=eq.'+
+profile.user_id+'&order=created_at.desc'
+);
+
+let total=ledger.reduce(
+(s,x)=>s+(x.entry_type==='credit'?Number(x.amount):-Number(x.amount)),0
+);
+
+$('sellerWallet').textContent=
+'موجودی پورسانت ثبت‌شده: '+money(total)+
+' | تعداد تراکنش: '+ledger.length;
+}
+
+async function copyReferral(){
+if(!/^https?:$/.test(location.protocol)){
+message('برای ساخت لینک قابل اشتراک، فروشگاه باید از آدرس عمومی وب باز شود.',true);
+return;
+}
+
+try{
+await navigator.clipboard.writeText(referralUrl);
+message('لینک اختصاصی فروش کپی شد.');
+}catch(e){
+message('لینک اختصاصی: '+referralUrl);
+}
+}
+
+function adminTab(id,btn){
+['productsAdmin','ordersAdmin','membersAdmin','reportsAdmin']
+.forEach(x=>$(x).classList.toggle('hidden',x!==id));
+
+document.querySelectorAll('#adminPanel .tabs button')
+.forEach(x=>x.classList.remove('active'));
+
+btn.classList.add('active');
+}
+
+async function saveProduct(publish){
+let title=$('pTitle').value.trim();
+let cost=Number($('pCost').value);
+let price=Number($('pPrice').value);
+let sellerPct=Number($('pSellerPct').value);
+let businessPct=Number($('pBusinessPct').value);
+let image=$('pImage').value.trim();
+let stock=$('pStock').value.trim();
+
+if(!title||$('pCost').value===''||$('pPrice').value===''||
+cost<0||price<=0||price<cost)
+return message('نام کالا، قیمت‌های معتبر و قیمت فروش برابر یا بیشتر از قیمت خرید لازم است.',true);
+
+if(sellerPct<0||businessPct<0||sellerPct+businessPct!==100)
+return message('مجموع سهم فروشنده و مدیر باید دقیقاً ۱۰۰ درصد باشد.',true);
+
+if(image&&!validUrl(image))
+return message('لینک تصویر معتبر نیست.',true);
+
+try{
+let supplierId=$('pSupplier').value;
+
+if(!supplierId){
+let supplierName=$('newSupplier').value.trim();
+
+if(!supplierName)
+return message('یک تأمین‌کننده انتخاب کنید یا نام تأمین‌کننده جدید را وارد کنید.',true);
+
+let sr=await api('/rest/v1/azn_business_suppliers','POST',{
+name:supplierName,
+category:$('pCategory').value,
+contact_info:null,
+is_active:true,
+verification_status:'verified'
+},'return=representation');
+
+supplierId=sr[0].id;
+}
+
+let row=await api('/rest/v1/azn_business_products','POST',{
+supplier_id:supplierId,
+title,
+category:$('pCategory').value,
+cost_price:cost,
+price,
+currency:'IRR',
+image_url:image||null,
+description:$('pDescription').value||null,
+stock_quantity:stock===''?null:Number(stock),
+is_active:publish,
+published_at:publish?new Date().toISOString():null
+},'return=representation');
+
+let p=row[0];
+
+await api('/rest/v1/azn_business_commission_rules?on_conflict=product_id','POST',{
+product_id:p.id,
+seller_pct:sellerPct,
+referrer_pct:0,
+leader_pct:0,
+business_pct:businessPct,
+is_active:true
+},'resolution=merge-duplicates,return=representation');
+
+message(publish?'محصول ذخیره و در فروشگاه مشتری منتشر شد.':'پیش‌نویس محصول ذخیره شد.');
+
+['pTitle','pCost','pPrice','pStock','pImage','pDescription']
+.forEach(id=>$(id).value='');
+
+await loadAdminProducts();
+
+}catch(e){
+message('ذخیره محصول ناموفق: '+e.message,true);
+}
+}
+
+async function toggleProduct(id,on){
+try{
+await api('/rest/v1/azn_business_products?id=eq.'+id,'PATCH',{
+is_active:on,
+published_at:on?new Date().toISOString():null,
+updated_at:new Date().toISOString()
+});
+
+await loadAdminProducts();
+message(on?'محصول منتشر شد.':'محصول از فروشگاه مشتری برداشته شد.');
+}catch(e){
+message(e.message,true);
+}
+}
+
+async function loadAdminProducts(){
+let suppliers=await api(
+'/rest/v1/azn_business_suppliers?select=id,name&is_active=eq.true&order=name'
+);
+
+$('pSupplier').innerHTML='<option value="">انتخاب تأمین‌کننده</option>';
+
+suppliers.forEach(s=>{
+let o=document.createElement('option');
+o.value=s.id;
+o.textContent=s.name;
+$('pSupplier').append(o);
+});
+
+let a=await api('/rest/v1/azn_business_products?select=*&order=created_at.desc');
+let box=$('adminProducts');
+box.innerHTML='';
+
+a.forEach(p=>{
+let d=document.createElement('div');
+d.className='item';
+
+let b=document.createElement('b');
+b.textContent=p.title;
+
+let z=document.createElement('p');
+z.className='note';
+z.textContent='خرید: '+money(p.cost_price)+
+' | فروش: '+money(p.price)+' | '+
+(p.is_active?'منتشرشده':'پیش‌نویس');
+
+let btn=document.createElement('button');
+btn.className=p.is_active?'bad':'good';
+btn.textContent=p.is_active?'عدم انتشار':'انتشار';
+btn.onclick=()=>toggleProduct(p.id,!p.is_active);
+
+d.append(b,z,btn);
+box.append(d);
+});
+}
+
+async function loadAdminOrders(){
+let a=await api(
+'/rest/v1/azn_business_orders?select=*&order=created_at.desc&limit=100'
+);
+
+let groups={};
+a.forEach(o=>(groups[o.checkout_id||o.id]??=[]).push(o));
+
+let box=$('adminOrders');
+box.innerHTML='';
+
+if(!a.length){
+box.textContent='هنوز سفارشی ثبت نشده است.';
+return;
+}
+
+Object.entries(groups).forEach(([key,rows])=>{
+let d=document.createElement('div');
+d.className='item';
+
+let first=rows[0];
+let total=rows.reduce((s,x)=>s+Number(x.sale_amount),0);
+
+let b=document.createElement('b');
+b.textContent='سفارش '+key;
+
+let p=document.createElement('p');
+p.className='note';
+p.textContent='مشتری: '+first.customer_name+
+' | تماس: '+first.customer_phone+
+' | نشانی: '+first.customer_address+
+' | مبلغ: '+money(total)+' | وضعیت: '+first.status;
+
+let items=document.createElement('p');
+items.className='note';
+items.textContent=rows.map(x=>x.quantity+' × '+x.product_id).join('، ');
+
+d.append(b,p,items);
+
+if(first.status==='pending'){
+let row=document.createElement('div');
+row.className='grid';
+
+let ok=document.createElement('button');
+ok.className='good';
+ok.textContent='تأیید سفارش و ثبت پورسانت';
+ok.onclick=()=>setCheckoutStatus(key,'confirmed');
+
+let no=document.createElement('button');
+no.className='bad';
+no.textContent='لغو سفارش و برگشت موجودی';
+no.onclick=()=>setCheckoutStatus(key,'cancelled');
+
+row.append(ok,no);
+d.append(row);
+}
+
+box.append(d);
+});
+}
+
+async function setCheckoutStatus(id,status){
+if(!confirm(
+status==='confirmed'?
+'سفارش تأیید شود و پورسانت بر اساس سود ثبت شود؟':
+'سفارش لغو و موجودی کالا برگردانده شود؟'
+))return;
+
+try{
+await rpc('azn_business_admin_set_checkout_status',{
+p_checkout_id:id,
+p_status:status,
+p_admin_note:null
+});
+
+message('وضعیت سفارش به‌روزرسانی شد.');
+await loadAdminOrders();
+await loadAdminReport();
+
+}catch(e){
+message('تغییر وضعیت ناموفق: '+e.message,true);
+}
+}
+
+async function loadJoinRequests(){
+let a=await api(
+'/rest/v1/azn_business_access_requests?select=*&status=eq.pending&order=created_at.asc'
+);
+
+let box=$('joinRequests');
+box.innerHTML='';
+
+if(!a.length)
+box.textContent='درخواست در انتظار وجود ندارد.';
+
+a.forEach(x=>{
+let d=document.createElement('div');
+d.className='item';
+
+let b=document.createElement('b');
+b.textContent=x.display_name;
+
+let p=document.createElement('p');
+p.className='note';
+p.textContent=x.requested_role+' | '+x.user_id;
+
+let note=document.createElement('input');
+note.placeholder='یادداشت مدیر (اختیاری)';
+
+let row=document.createElement('div');
+row.className='grid';
+
+let yes=document.createElement('button');
+yes.className='good';
+yes.textContent='تأیید عضویت';
+yes.onclick=()=>reviewMember(x.user_id,true,note.value);
+
+let no=document.createElement('button');
+no.className='bad';
+no.textContent='رد درخواست';
+no.onclick=()=>reviewMember(x.user_id,false,note.value);
+
+row.append(yes,no);
+d.append(b,p,note,row);
+box.append(d);
+});
+
+let m=await api(
+'/rest/v1/azn_business_profiles?select=user_id,display_name,role,referral_code,is_active&order=created_at.desc'
+);
+
+$('membersList').innerHTML='';
+
+m.forEach(x=>{
+let d=document.createElement('div');
+d.className='item';
+d.textContent=x.display_name+' · '+x.role+' · '+
+x.referral_code+' · '+(x.is_active?'فعال':'غیرفعال');
+$('membersList').append(d);
+});
+}
+
+async function reviewMember(id,approve,note){
+try{
+await rpc('azn_business_admin_review_access',{
+p_user_id:id,
+p_approve:approve,
+p_admin_note:note||null
+});
+
+message(approve?'عضویت تأیید شد و کد معرفی ایجاد شد.':'درخواست عضویت رد شد.');
+await loadJoinRequests();
+
+}catch(e){
+message('بررسی درخواست ناموفق: '+e.message,true);
+}
+}
+
+async function loadAdminReport(){
+let a=await api(
+'/rest/v1/azn_business_commissions?select=*&order=created_at.desc&limit=500'
+);
+
+let total=a.reduce((s,x)=>s+Number(x.amount),0);
+let seller=a.filter(x=>x.commission_type==='seller')
+.reduce((s,x)=>s+Number(x.amount),0);
+let business=a.filter(x=>x.commission_type==='business')
+.reduce((s,x)=>s+Number(x.amount),0);
+
+$('adminReport').innerHTML='';
+
+[
+['کل پورسانت ثبت‌شده',total],
+['سهم فروشندگان',seller],
+['سهم مدیر',business]
+].forEach(([t,v])=>{
+let d=document.createElement('div');
+d.className='item';
+d.textContent=t+': '+money(v);
+$('adminReport').append(d);
+});
+}
+
+async function loadAdmin(){
+await Promise.all([
+loadAdminProducts(),
+loadAdminOrders(),
+loadJoinRequests(),
+loadAdminReport()
+]);
+}
+
+function logout(){
+localStorage.removeItem(SESSION_KEY);
+session=null;
+authUser=null;
+profile=null;
+
+$('adminPanel').classList.add('hidden');
+$('sellerPanel').classList.add('hidden');
+$('accountPanel').classList.remove('hidden');
+$('joinBox').classList.add('hidden');
+
+message('از حساب خارج شدید. برای مدیریت دوباره وارد شوید.');
+}
+
+try{
+session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+}catch{
+session=null;
+}
+
+if(session?.access_token){
+startAccount().catch(e=>{
+localStorage.removeItem(SESSION_KEY);
+session=null;
+message('نشست قبلی معتبر نیست؛ دوباره وارد شوید. '+e.message,true);
+});
+}
+</script>
+</body>
+</html>
