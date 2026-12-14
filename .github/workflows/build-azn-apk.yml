@@ -1,5 +1,5 @@
 
-name: Build AZN Earn APK
+name: Build AZN Earn And Customer APKs
 
 on:
   workflow_dispatch:
@@ -31,12 +31,19 @@ jobs:
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build APK
+      - name: Build Manager And Customer APKs
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Upload Manager APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZN-Earn-APK
+          name: AZN-PLAY-MANAGER-APK
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload Customer APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZN-CUSTOMER-APK
+          path: customer/build/outputs/apk/debug/*.apk
           if-no-files-found: error
