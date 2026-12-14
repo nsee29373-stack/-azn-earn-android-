@@ -1,30 +1,850 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#061222"><title>A.Z.N BUSINESS PRO</title><style>
-*{box-sizing:border-box}body{margin:0;padding:10px;background:#061222;color:#f4f8fc;font:13px Tahoma,Arial}main{max-width:850px;margin:auto}header,.panel,.item{background:#10243b;border:1px solid #244766;border-radius:12px;padding:12px;margin:9px 0}.brand,h2{color:#00d5ff}.brand{font-size:19px;font-weight:bold}h2{font-size:15px}label{display:block;color:#a9bfd3;font-size:11px;margin-top:7px}input,select,textarea,button{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #315572;background:#07182b;color:white;font:12px Tahoma}button{background:#1d3854;font-weight:bold}.primary{background:#00c9e8;color:#001725}.good{background:#176348}.bad{background:#71313a}.grid,.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tabs{grid-template-columns:repeat(3,1fr)}.hidden{display:none!important}.note{font-size:11px;color:#a9bfd3;line-height:1.9}.status{background:#332a17;border-radius:9px;padding:10px;font-size:12px}.item b{color:#00d5ff}.actions{display:flex;gap:6px}.actions button{flex:1}.product{display:grid;grid-template-columns:82px 1fr;gap:10px}.product img{width:82px;height:82px;object-fit:cover;background:#07182b;border-radius:8px}.price{color:#62e6b1;font-size:16px;font-weight:bold}.activeTab{background:#00c9e8;color:#001725}@media(max-width:390px){.grid{grid-template-columns:1fr}}
-</style></head><body><main><header><div class="brand">A.Z.N BUSINESS PRO</div><div class="note">پنل مشتریان، مدیریت کالا و شناسایی تأمین‌کنندگان</div></header><div id="msg" class="status">برای ورود، اطلاعات حساب را وارد کنید.</div>
-<section id="auth" class="panel"><h2>ورود به سامانه</h2><label>ایمیل</label><input id="email" type="email" dir="ltr"><label>رمز عبور</label><input id="password" type="password" dir="ltr"><button class="primary" onclick="login()">ورود</button></section>
-<div id="app" class="hidden"><section class="panel"><div>حساب: <b id="who"></b> | نقش: <b id="role"></b></div><div class="tabs"><button id="tShop" class="activeTab" onclick="tab('shop')">پنل مشتری</button><button id="tSup" onclick="tab('sup')">تأمین‌کنندگان</button><button id="tAdmin" class="hidden" onclick="tab('admin')">مدیریت کالا</button></div></section>
-<section id="shop" class="panel"><h2>کاتالوگ مشتریان</h2><div class="grid"><input id="search" placeholder="جست‌وجوی کالا" oninput="catalog()"><select id="catFilter" onchange="catalog()"><option value="">همه دسته‌ها</option><option>لوازم برقی</option><option>لوازم الکترونیکی</option><option>لوازم خانگی و آشپزخانه</option><option>خودرو و قطعات</option><option>ساختمان و مصالح</option><option>آهن‌آلات</option><option>کابینت و یراق‌آلات</option><option>چوب و صنایع چوبی</option></select></div><div id="goods" class="note">در حال بارگذاری…</div></section>
-<section id="sup" class="panel hidden"><h2>ثبت پرونده تأمین‌کننده</h2><label>نام شخص / شرکت</label><input id="sn"><div class="grid"><div><label>دسته کالا</label><select id="sc"><option value="electrical">لوازم برقی</option><option value="electronics">لوازم الکترونیکی</option><option value="home_kitchen">لوازم خانگی و آشپزخانه</option><option value="automotive">خودرو و قطعات</option><option value="construction">ساختمان</option><option value="steel">آهن‌آلات</option><option value="cabinet_hardware">کابینت و یراق</option><option value="wood">چوب</option></select></div><div><label>پلتفرم</label><select id="sp"><option value="telegram">تلگرام</option><option value="rubika">روبیکا</option><option value="eitaa">ایتا</option><option value="instagram">اینستاگرام</option><option value="whatsapp">واتساپ</option><option value="website">وب‌سایت</option><option value="direct">مستقیم</option></select></div></div><div class="grid"><div><label>استان</label><input id="province"></div><div><label>شهر</label><input id="city"></div></div><label>لینک پروفایل / کانال / سایت (HTTP یا HTTPS)</label><input id="url" dir="ltr"><div class="grid"><div><label>نام کاربری</label><input id="username" dir="ltr" placeholder="@shop"></div><div><label>شناسه عددی پلتفرم</label><input id="platformId" dir="ltr"></div></div><label>شناسه خارجی دیگر</label><input id="externalId" dir="ltr"><label>شماره تماس عمومی</label><input id="phone"><label>شناسه‌های دیگر در قالب JSON</label><textarea id="identifiers" dir="ltr" placeholder='{"telegram":"@shop","channel_id":"123"}'></textarea><label>توضیحات عمومی</label><textarea id="description"></textarea><button class="primary" onclick="addSupplier()">ثبت پرونده برای بررسی</button><p class="note">سیستم لینک، نام کاربری و شناسه عددی را برای جلوگیری از ثبت تکراری بررسی می‌کند. پرونده تا تأیید مدیر فعال نمی‌شود.</p><h2>فهرست تأمین‌کنندگان</h2><div id="supplierList"></div></section>
-<section id="admin" class="panel hidden"><h2>مدیریت کالاها | مدیر اصلی</h2><div class="item"><h3>افزودن یا ویرایش کالا</h3><input id="pid" type="hidden"><label>نام کالا</label><input id="ptitle"><div class="grid"><div><label>دسته‌بندی</label><select id="pcat"><option>لوازم برقی</option><option>لوازم الکترونیکی</option><option>لوازم خانگی و آشپزخانه</option><option>خودرو و قطعات</option><option>ساختمان و مصالح</option><option>آهن‌آلات</option><option>کابینت و یراق‌آلات</option><option>چوب و صنایع چوبی</option></select></div><div><label>تأمین‌کننده تأییدشده</label><select id="psupplier"></select></div></div><div class="grid"><div><label>قیمت به ریال</label><input id="price" type="number" min="0"></div><div><label>موجودی (اختیاری)</label><input id="stock" type="number" min="0"></div></div><label>لینک تصویر کالا</label><input id="image" dir="ltr"><label>توضیحات</label><textarea id="desc"></textarea><button class="primary" onclick="saveProduct()">ذخیره پیش‌نویس کالا</button><p class="note">برای نمایش کالا به مشتری، از دکمه انتشار استفاده کنید.</p></div><div class="actions"><button class="good" onclick="publishAll()">انتشار همه پیش‌نویس‌ها با یک کلیک</button><button onclick="loadAdmin()">تازه‌سازی</button></div><h2>فهرست و تغییر قیمت / انتشار</h2><div id="adminList"></div></section><section class="panel"><button onclick="logout()">خروج از حساب</button></section></div></main>
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061222">
+<title>A.Z.N BUSINESS PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#061222;color:#f4f8fc;font:13px Tahoma,Arial}
+main{max-width:850px;margin:auto}
+header,.panel,.item{background:#10243b;border:1px solid #244766;border-radius:12px;padding:12px;margin:9px 0}
+.brand,h2{color:#00d5ff}
+.brand{font-size:19px;font-weight:bold}
+h2{font-size:15px}
+label{display:block;color:#a9bfd3;font-size:11px;margin-top:7px}
+input,select,textarea,button{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #315572;background:#07182b;color:white;font:12px Tahoma}
+button{background:#1d3854;font-weight:bold}
+.primary{background:#00c9e8;color:#001725}
+.good{background:#176348}
+.bad{background:#71313a}
+.grid,.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tabs{grid-template-columns:repeat(3,1fr)}
+.hidden{display:none!important}
+.note{font-size:11px;color:#a9bfd3;line-height:1.9}
+.status{background:#332a17;border-radius:9px;padding:10px;font-size:12px}
+.item b{color:#00d5ff}
+.actions{display:flex;gap:6px}
+.actions button{flex:1}
+.product{display:grid;grid-template-columns:82px 1fr;gap:10px}
+.product img{width:82px;height:82px;object-fit:cover;background:#07182b;border-radius:8px}
+.price{color:#62e6b1;font-size:16px;font-weight:bold}
+.activeTab{background:#00c9e8;color:#001725}
+@media(max-width:390px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">A.Z.N BUSINESS PRO</div>
+<div class="note">پنل مشتریان، مدیریت کالا و شناسایی تأمین‌کنندگان</div>
+</header>
+
+<div id="msg" class="status">برای ورود، اطلاعات حساب را وارد کنید.</div>
+
+<section id="auth" class="panel">
+<h2>ورود به سامانه</h2>
+<label>ایمیل</label>
+<input id="email" type="email" dir="ltr">
+<label>رمز عبور</label>
+<input id="password" type="password" dir="ltr">
+<button class="primary" onclick="login()">ورود</button>
+</section>
+
+<div id="app" class="hidden">
+<section class="panel">
+<div>حساب: <b id="who"></b> | نقش: <b id="role"></b></div>
+<div class="tabs">
+<button id="tShop" class="activeTab" onclick="tab('shop')">پنل مشتری</button>
+<button id="tSup" onclick="tab('sup')">تأمین‌کنندگان</button>
+<button id="tAdmin" class="hidden" onclick="tab('admin')">مدیریت کالا</button>
+</div>
+</section>
+
+<section id="shop" class="panel">
+<h2>کاتالوگ مشتریان</h2>
+<div class="grid">
+<input id="search" placeholder="جست‌وجوی کالا" oninput="catalog()">
+<select id="catFilter" onchange="catalog()">
+<option value="">همه دسته‌ها</option>
+<option>لوازم برقی</option>
+<option>لوازم الکترونیکی</option>
+<option>لوازم خانگی و آشپزخانه</option>
+<option>خودرو و قطعات</option>
+<option>ساختمان و مصالح</option>
+<option>آهن‌آلات</option>
+<option>کابینت و یراق‌آلات</option>
+<option>چوب و صنایع چوبی</option>
+<option>پوشاک</option>
+<option>کیف و کفش</option>
+</select>
+</div>
+<div id="goods" class="note">در حال بارگذاری…</div>
+</section>
+
+<section id="sup" class="panel hidden">
+<h2>ثبت پرونده تأمین‌کننده</h2>
+<label>نام شخص / شرکت</label>
+<input id="sn">
+
+<div class="grid">
+<div>
+<label>دسته کالا</label>
+<select id="sc">
+<option value="electrical">لوازم برقی</option>
+<option value="electronics">لوازم الکترونیکی</option>
+<option value="home_kitchen">لوازم خانگی و آشپزخانه</option>
+<option value="automotive">خودرو و قطعات</option>
+<option value="construction">ساختمان</option>
+<option value="steel">آهن‌آلات</option>
+<option value="cabinet_hardware">کابینت و یراق</option>
+<option value="wood">چوب</option>
+<option value="apparel">پوشاک</option>
+<option value="bags_shoes">کیف و کفش</option>
+</select>
+</div>
+<div>
+<label>پلتفرم</label>
+<select id="sp">
+<option value="telegram">تلگرام</option>
+<option value="rubika">روبیکا</option>
+<option value="eitaa">ایتا</option>
+<option value="instagram">اینستاگرام</option>
+<option value="whatsapp">واتساپ</option>
+<option value="website">وب‌سایت</option>
+<option value="direct">مستقیم</option>
+</select>
+</div>
+</div>
+
+<div class="grid">
+<div><label>استان</label><input id="province"></div>
+<div><label>شهر</label><input id="city"></div>
+</div>
+
+<label>لینک پروفایل / کانال / سایت</label>
+<input id="url" dir="ltr">
+
+<div class="grid">
+<div><label>نام کاربری</label><input id="username" dir="ltr" placeholder="@shop"></div>
+<div><label>شناسه عددی پلتفرم</label><input id="platformId" dir="ltr"></div>
+</div>
+
+<label>شناسه خارجی دیگر</label>
+<input id="externalId" dir="ltr">
+<label>شماره تماس عمومی</label>
+<input id="phone">
+<label>شناسه‌های دیگر در قالب JSON</label>
+<textarea id="identifiers" dir="ltr" placeholder='{"telegram":"@shop","channel_id":"123"}'></textarea>
+<label>توضیحات عمومی</label>
+<textarea id="description"></textarea>
+
+<button class="primary" onclick="addSupplier()">ثبت پرونده برای بررسی</button>
+<p class="note">پرونده تأمین‌کننده تا زمان تأیید مدیر فعال نمی‌شود.</p>
+<h2>فهرست تأمین‌کنندگان</h2>
+<div id="supplierList"></div>
+</section>
+
+<section id="admin" class="panel hidden">
+<h2>مدیریت کالاها | مدیر اصلی</h2>
+
+<div class="item">
+<h3>درخواست تأمین کالا</h3>
+<p class="note">درخواست تأمین ثبت می‌شود. پس از دریافت قیمت و موجودی از تأمین‌کننده، اطلاعات پاسخ را وارد کنید. انتشار کالا فقط با تأیید مدیر انجام می‌شود.</p>
+
+<label>تأمین‌کننده</label>
+<select id="rqSupplier"></select>
+
+<label>نام کالا</label>
+<input id="rqTitle">
+
+<div class="grid">
+<div>
+<label>دسته‌بندی</label>
+<select id="rqCat">
+<option value="apparel">پوشاک</option>
+<option value="bags_shoes">کیف و کفش</option>
+<option value="electrical">لوازم برقی</option>
+<option value="electronics">لوازم الکترونیکی</option>
+<option value="home_kitchen">لوازم خانگی و آشپزخانه</option>
+<option value="automotive">خودرو و قطعات</option>
+<option value="construction">ساختمان و مصالح</option>
+<option value="steel">آهن‌آلات</option>
+<option value="cabinet_hardware">کابینت و یراق‌آلات</option>
+<option value="wood">چوب و صنایع چوبی</option>
+</select>
+</div>
+<div>
+<label>تعداد درخواستی</label>
+<input id="rqQty" type="number" min="1" value="1">
+</div>
+</div>
+
+<label>توضیحات درخواست</label>
+<textarea id="rqDesc"></textarea>
+<button class="primary" onclick="createRequest()">ارسال درخواست تأمین</button>
+</div>
+
+<h2>پاسخ تأمین‌کننده و تأیید انتشار</h2>
+<div id="requestList" class="note">در حال بارگذاری درخواست‌ها…</div>
+
+<div class="item">
+<h3>افزودن یا ویرایش کالا</h3>
+<input id="pid" type="hidden">
+
+<label>نام کالا</label>
+<input id="ptitle">
+
+<div class="grid">
+<div>
+<label>دسته‌بندی</label>
+<select id="pcat">
+<option>لوازم برقی</option>
+<option>لوازم الکترونیکی</option>
+<option>لوازم خانگی و آشپزخانه</option>
+<option>خودرو و قطعات</option>
+<option>ساختمان و مصالح</option>
+<option>آهن‌آلات</option>
+<option>کابینت و یراق‌آلات</option>
+<option>چوب و صنایع چوبی</option>
+<option>پوشاک</option>
+<option>کیف و کفش</option>
+</select>
+</div>
+<div>
+<label>تأمین‌کننده تأییدشده</label>
+<select id="psupplier"></select>
+</div>
+</div>
+
+<div class="grid">
+<div><label>قیمت به ریال</label><input id="price" type="number" min="0"></div>
+<div><label>موجودی</label><input id="stock" type="number" min="0"></div>
+</div>
+
+<label>لینک تصویر کالا</label>
+<input id="image" dir="ltr">
+<label>توضیحات</label>
+<textarea id="desc"></textarea>
+<button class="primary" onclick="saveProduct()">ذخیره پیش‌نویس کالا</button>
+<p class="note">برای نمایش کالا به مشتری، از دکمه انتشار استفاده کنید.</p>
+</div>
+
+<div class="actions">
+<button class="good" onclick="publishAll()">انتشار همه پیش‌نویس‌ها</button>
+<button onclick="loadAdmin()">تازه‌سازی</button>
+</div>
+
+<h2>فهرست و تغییر قیمت / انتشار</h2>
+<div id="adminList"></div>
+</section>
+
+<section class="panel">
+<button onclick="logout()">خروج از حساب</button>
+</section>
+</div>
+</main>
+
 <script>
-const B='https://mzyhwknkfravyfgismmn.supabase.co',K='sb_publishable_quIHzAWNxQUpKSEaUFtfnA_wB4wM7DE',S='aznbiz_session',$=x=>document.getElementById(x);let session=null,user=null,profile=null,goods=[],suppliers=[];
-const cats={electrical:'لوازم برقی',electronics:'لوازم الکترونیکی',home_kitchen:'لوازم خانگی و آشپزخانه',automotive:'خودرو',construction:'ساختمان',steel:'آهن‌آلات',cabinet_hardware:'کابینت و یراق',wood:'چوب'};
-function say(t,b=false){$('msg').textContent=t;$('msg').style.borderColor=b?'#f66':'#398b68'}function hdr(){return {apikey:K,Authorization:'Bearer '+(session?.access_token||K),'Content-Type':'application/json',Prefer:'return=representation'}}
-async function api(path,method='GET',body){let r=await fetch(B+path,{method,headers:hdr(),body:body===undefined?undefined:JSON.stringify(body)}),t=await r.text(),d;try{d=t?JSON.parse(t):null}catch{d=t}if(!r.ok)throw Error(d?.message||d?.hint||JSON.stringify(d));return d}
-async function login(){try{session=await api('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('password').value});localStorage.setItem(S,JSON.stringify(session));await start()}catch(e){say('ورود ناموفق: '+e.message,true)}}
-async function start(){if(!session?.access_token)return;try{user=await api('/auth/v1/user');let a=await api('/rest/v1/azn_business_profiles?select=*&user_id=eq.'+user.id);profile=a[0];if(!profile)throw Error('پروفایل یافت نشد');$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=profile.display_name||user.email;$('role').textContent=profile.role==='admin'?'مدیر اصلی':'کاربر';let admin=profile.role==='admin';$('tAdmin').classList.toggle('hidden',!admin);$('tSup').classList.toggle('hidden',!admin);if(!admin)$('tSup').classList.add('hidden');await loadCatalog();if(admin)await loadAdmin();tab('shop');say('اتصال برقرار است.') }catch(e){say('خطا: '+e.message,true)}}
-function tab(x){['shop','sup','admin'].forEach(k=>$(k).classList.toggle('hidden',k!==x));['Shop','Sup','Admin'].forEach(k=>{let b=$('t'+k);if(b)b.classList.toggle('activeTab',k.toLowerCase()===x)})}
-function validUrl(v){try{return ['http:','https:'].includes(new URL(v).protocol)}catch{return false}}function norm(v){try{let u=new URL(v);u.hash='';u.search='';return u.href.replace(/\/$/,'').toLowerCase()}catch{return null}}
-async function addSupplier(){if(profile?.role!=='admin')return say('دسترسی مدیر لازم است.',true);let name=$('sn').value.trim(),platform=$('sp').value,url=$('url').value.trim(),un=$('username').value.trim().replace(/^@/,''),id=$('platformId').value.trim(),ext=$('externalId').value.trim();if(!name)return say('نام تأمین‌کننده الزامی است.',true);if(url&&!validUrl(url))return say('لینک باید HTTP یا HTTPS معتبر باشد.',true);let ids={};try{ids=$('identifiers').value.trim()?JSON.parse($('identifiers').value):{};if(!ids||Array.isArray(ids)||typeof ids!=='object')throw 1}catch{return say('JSON شناسه‌ها معتبر نیست.',true)}try{let checks=[];if(id)checks.push('platform_user_id=eq.'+encodeURIComponent(id));if(un)checks.push('platform_username=ilike.'+encodeURIComponent(un));if(norm(url))checks.push('normalized_profile_url=eq.'+encodeURIComponent(norm(url)));if(ext)checks.push('external_id=eq.'+encodeURIComponent(ext));for(let q of checks){let found=await api('/rest/v1/azn_business_suppliers?select=id,name&source_platform=eq.'+platform+'&'+q+'&limit=1');if(found.length)return say('تأمین‌کننده مشابه قبلاً ثبت شده: '+found[0].name+' | شناسه پرونده: '+found[0].id,true)}await api('/rest/v1/azn_business_suppliers','POST',{name,category:$('sc').value,province:$('province').value||null,city:$('city').value||null,source_platform:platform,public_url:url||null,normalized_profile_url:norm(url),platform_username:un||null,platform_user_id:id||null,external_id:ext||null,identifiers:ids,phone:$('phone').value||null,description:$('description').value||null,contact_info:$('description').value||null,verification_status:'pending',is_active:false});say('پرونده ثبت شد و منتظر تأیید مدیر است.');['sn','province','city','url','username','platformId','externalId','phone','identifiers','description'].forEach(x=>$(x).value='');await loadSuppliers()}catch(e){say('ثبت ناموفق: '+e.message,true)}}
-async function loadSuppliers(){try{suppliers=await api('/rest/v1/azn_business_suppliers?select=*&order=created_at.desc');let box=$('supplierList');box.innerHTML='';suppliers.forEach(x=>{let d=document.createElement('div');d.className='item';let b=document.createElement('b');b.textContent=x.name;let p=document.createElement('p');p.className='note';p.textContent=[cats[x.category],x.province,x.city,x.source_platform,x.platform_username?'@'+x.platform_username:'',x.platform_user_id?'ID '+x.platform_user_id:'',x.external_id].filter(Boolean).join(' · ');let st=document.createElement('p');st.className='note';st.textContent=x.verification_status==='verified'?'تأییدشده':x.verification_status==='rejected'?'ردشده':'در انتظار بررسی';d.append(b,p,st);if(x.public_url){let a=document.createElement('a');a.href=x.public_url;a.target='_blank';a.rel='noopener';a.textContent='مشاهده پروفایل';a.style.color='#00d5ff';d.append(a)}if(x.verification_status!=='verified'){let bt=document.createElement('button');bt.className='good';bt.textContent='تأیید و فعال‌سازی';bt.onclick=()=>supplierStatus(x.id,'verified',true);d.append(bt)}box.append(d)})}catch(e){say('خطای فهرست تأمین‌کنندگان: '+e.message,true)}}
-async function supplierStatus(id,status,active){try{await api('/rest/v1/azn_business_suppliers?id=eq.'+id,'PATCH',{verification_status:status,is_active:active,updated_at:new Date().toISOString()});await loadSuppliers();await fillSuppliers();say('وضعیت تأمین‌کننده تغییر کرد.')}catch(e){say(e.message,true)}}
-async function fillSuppliers(){let a=await api('/rest/v1/azn_business_suppliers?select=id,name&is_active=eq.true&verification_status=eq.verified&order=name');$('psupplier').innerHTML='';a.forEach(x=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('psupplier').append(o)})}
-async function loadCatalog(){try{goods=await api('/rest/v1/azn_business_products?select=*&is_active=eq.true&order=is_featured.desc,created_at.desc');catalog()}catch(e){$('goods').textContent='خطای دریافت کالا: '+e.message}}
-function catalog(){let box=$('goods');box.innerHTML='';let q=($('search').value||'').toLowerCase(),cat=$('catFilter').value;let a=goods.filter(x=>(!q||(x.title+' '+(x.description||'')).toLowerCase().includes(q))&&(!cat||x.category===cat));if(!a.length){box.textContent='کالای منتشرشده‌ای موجود نیست.';return}a.forEach(x=>{let d=document.createElement('div');d.className='item product';let im=document.createElement('img');im.alt=x.title;im.src=validUrl(x.image_url||'')?x.image_url:'';let body=document.createElement('div'),b=document.createElement('b'),pr=document.createElement('div'),de=document.createElement('p');b.textContent=x.title;pr.className='price';pr.textContent=Number(x.price).toLocaleString('fa-IR')+' ریال';de.className='note';de.textContent=x.description||'';body.append(b,pr,de);d.append(im,body);box.append(d)})}
-async function saveProduct(){if(profile?.role!=='admin')return;let title=$('ptitle').value.trim(),price=Number($('price').value),supplier=$('psupplier').value,image=$('image').value.trim();if(!title||!supplier||!Number.isFinite(price)||price<0)return say('نام، تأمین‌کننده و قیمت معتبر لازم است.',true);if(image&&!validUrl(image))return say('لینک تصویر نامعتبر است.',true);let stock=$('stock').value.trim(),body={supplier_id:supplier,title,category:$('pcat').value,price,currency:'IRR',description:$('desc').value||null,image_url:image||null,stock_quantity:stock===''?null:Number(stock),is_active:false,updated_at:new Date().toISOString()};try{let id=$('pid').value;if(id)await api('/rest/v1/azn_business_products?id=eq.'+id,'PATCH',body);else await api('/rest/v1/azn_business_products','POST',body);clearForm();await loadAdmin();say('کالا ذخیره شد؛ برای مشتری هنوز منتشر نشده است.')}catch(e){say('ذخیره ناموفق: '+e.message,true)}}
-function clearForm(){['pid','ptitle','price','stock','image','desc'].forEach(x=>$(x).value='')}function edit(x){$('pid').value=x.id;$('ptitle').value=x.title;$('pcat').value=x.category||'لوازم برقی';$('psupplier').value=x.supplier_id;$('price').value=x.price;$('stock').value=x.stock_quantity??'';$('image').value=x.image_url||'';$('desc').value=x.description||'';tab('admin');window.scrollTo(0,0)}
-async function activeProduct(id,on){try{await api('/rest/v1/azn_business_products?id=eq.'+id,'PATCH',{is_active:on,published_at:on?new Date().toISOString():null,updated_at:new Date().toISOString()});await loadAdmin();say(on?'کالا در پنل مشتری منتشر شد.':'کالا از پنل مشتری برداشته شد.')}catch(e){say(e.message,true)}}
-async function publishAll(){try{let a=await api('/rest/v1/azn_business_products?select=id&is_active=eq.false');if(!a.length)return say('پیش‌نویسی برای انتشار وجود ندارد.');if(!confirm('همه '+a.length+' پیش‌نویس منتشر شوند؟'))return;for(let x of a)await activeProduct(x.id,true);say('همه پیش‌نویس‌ها منتشر شدند.')}catch(e){say(e.message,true)}}
-async function loadAdmin(){try{await loadSuppliers();await fillSuppliers();let a=await api('/rest/v1/azn_business_products?select=*&order=created_at.desc');let box=$('adminList');box.innerHTML='';a.forEach(x=>{let d=document.createElement('div');d.className='item';let b=document.createElement('b');b.textContent=x.title;let p=document.createElement('p');p.className='note';p.textContent=Number(x.price).toLocaleString('fa-IR')+' ریال · '+(x.is_active?'منتشرشده':'پیش‌نویس');let row=document.createElement('div');row.className='actions';let e=document.createElement('button');e.textContent='ویرایش / قیمت';e.onclick=()=>edit(x);let s=document.createElement('button');s.className=x.is_active?'bad':'good';s.textContent=x.is_active?'عدم انتشار':'انتشار';s.onclick=()=>activeProduct(x.id,!x.is_active);row.append(e,s);d.append(b,p,row);box.append(d)})}catch(e){say('خطای مدیریت کالا: '+e.message,true)}}
-function logout(){localStorage.removeItem(S);location.reload()}try{session=JSON.parse(localStorage.getItem(S)||'null')}catch{}if(session?.access_token)start();
-</script></body></html>
+const B='https://mzyhwknkfravyfgismmn.supabase.co';
+const K='sb_publishable_quIHzAWNxQUpKSEaUFtfnA_wB4wM7DE';
+const S='aznbiz_session';
+const $=x=>document.getElementById(x);
+
+let session=null,user=null,profile=null,goods=[],suppliers=[];
+
+const cats={
+electrical:'لوازم برقی',
+electronics:'لوازم الکترونیکی',
+home_kitchen:'لوازم خانگی و آشپزخانه',
+automotive:'خودرو',
+construction:'ساختمان',
+steel:'آهن‌آلات',
+cabinet_hardware:'کابینت و یراق',
+wood:'چوب',
+apparel:'پوشاک',
+bags_shoes:'کیف و کفش'
+};
+
+function say(t,b=false){
+$('msg').textContent=t;
+$('msg').style.borderColor=b?'#f66':'#398b68';
+}
+
+function hdr(){
+return {
+apikey:K,
+Authorization:'Bearer '+(session?.access_token||K),
+'Content-Type':'application/json',
+Prefer:'return=representation'
+};
+}
+
+async function api(path,method='GET',body){
+let r=await fetch(B+path,{
+method,
+headers:hdr(),
+body:body===undefined?undefined:JSON.stringify(body)
+});
+let t=await r.text(),d;
+try{d=t?JSON.parse(t):null}catch{d=t}
+if(!r.ok)throw Error(d?.message||d?.hint||JSON.stringify(d));
+return d;
+}
+
+async function login(){
+try{
+session=await api('/auth/v1/token?grant_type=password','POST',{
+email:$('email').value.trim(),
+password:$('password').value
+});
+localStorage.setItem(S,JSON.stringify(session));
+await start();
+}catch(e){
+say('ورود ناموفق: '+e.message,true);
+}
+}
+
+async function start(){
+if(!session?.access_token)return;
+try{
+user=await api('/auth/v1/user');
+let a=await api('/rest/v1/azn_business_profiles?select=*&user_id=eq.'+user.id);
+profile=a[0];
+if(!profile)throw Error('پروفایل یافت نشد');
+
+$('auth').classList.add('hidden');
+$('app').classList.remove('hidden');
+$('who').textContent=profile.display_name||user.email;
+$('role').textContent=profile.role==='admin'?'مدیر اصلی':'کاربر';
+
+let admin=profile.role==='admin';
+$('tAdmin').classList.toggle('hidden',!admin);
+$('tSup').classList.toggle('hidden',!admin);
+
+await loadCatalog();
+if(admin)await loadAdmin();
+tab('shop');
+say('اتصال برقرار است.');
+}catch(e){
+say('خطا: '+e.message,true);
+}
+}
+
+function tab(x){
+['shop','sup','admin'].forEach(k=>$(k).classList.toggle('hidden',k!==x));
+['Shop','Sup','Admin'].forEach(k=>{
+let b=$('t'+k);
+if(b)b.classList.toggle('activeTab',k.toLowerCase()===x);
+});
+}
+
+function validUrl(v){
+try{return ['http:','https:'].includes(new URL(v).protocol)}
+catch{return false}
+}
+
+function norm(v){
+try{
+let u=new URL(v);
+u.hash='';
+u.search='';
+return u.href.replace(/\/$/,'').toLowerCase();
+}catch{return null}
+}
+
+async function addSupplier(){
+if(profile?.role!=='admin')return say('دسترسی مدیر لازم است.',true);
+
+let name=$('sn').value.trim();
+let platform=$('sp').value;
+let url=$('url').value.trim();
+let un=$('username').value.trim().replace(/^@/,'');
+let id=$('platformId').value.trim();
+let ext=$('externalId').value.trim();
+
+if(!name)return say('نام تأمین‌کننده الزامی است.',true);
+if(url&&!validUrl(url))return say('لینک باید HTTP یا HTTPS معتبر باشد.',true);
+
+let ids={};
+try{
+ids=$('identifiers').value.trim()?JSON.parse($('identifiers').value):{};
+if(!ids||Array.isArray(ids)||typeof ids!=='object')throw 1;
+}catch{
+return say('JSON شناسه‌ها معتبر نیست.',true);
+}
+
+try{
+let checks=[];
+if(id)checks.push('platform_user_id=eq.'+encodeURIComponent(id));
+if(un)checks.push('platform_username=ilike.'+encodeURIComponent(un));
+if(norm(url))checks.push('normalized_profile_url=eq.'+encodeURIComponent(norm(url)));
+if(ext)checks.push('external_id=eq.'+encodeURIComponent(ext));
+
+for(let q of checks){
+let found=await api('/rest/v1/azn_business_suppliers?select=id,name&source_platform=eq.'+platform+'&'+q+'&limit=1');
+if(found.length)return say('تأمین‌کننده مشابه قبلاً ثبت شده: '+found[0].name,true);
+}
+
+await api('/rest/v1/azn_business_suppliers','POST',{
+name,
+category:$('sc').value,
+province:$('province').value||null,
+city:$('city').value||null,
+source_platform:platform,
+public_url:url||null,
+normalized_profile_url:norm(url),
+platform_username:un||null,
+platform_user_id:id||null,
+external_id:ext||null,
+identifiers:ids,
+phone:$('phone').value||null,
+description:$('description').value||null,
+contact_info:$('description').value||null,
+verification_status:'pending',
+is_active:false
+});
+
+say('پرونده ثبت شد و منتظر تأیید مدیر است.');
+['sn','province','city','url','username','platformId','externalId','phone','identifiers','description'].forEach(x=>$(x).value='');
+await loadSuppliers();
+}catch(e){
+say('ثبت ناموفق: '+e.message,true);
+}
+}
+
+async function loadSuppliers(){
+try{
+suppliers=await api('/rest/v1/azn_business_suppliers?select=*&order=created_at.desc');
+let box=$('supplierList');
+box.innerHTML='';
+
+suppliers.forEach(x=>{
+let d=document.createElement('div');
+d.className='item';
+
+let b=document.createElement('b');
+b.textContent=x.name;
+
+let p=document.createElement('p');
+p.className='note';
+p.textContent=[
+cats[x.category],x.province,x.city,x.source_platform,
+x.platform_username?'@'+x.platform_username:'',
+x.platform_user_id?'ID '+x.platform_user_id:'',
+x.external_id
+].filter(Boolean).join(' · ');
+
+let st=document.createElement('p');
+st.className='note';
+st.textContent=x.verification_status==='verified'?'تأییدشده':
+x.verification_status==='rejected'?'ردشده':'در انتظار بررسی';
+
+d.append(b,p,st);
+
+if(x.public_url){
+let a=document.createElement('a');
+a.href=x.public_url;
+a.target='_blank';
+a.rel='noopener';
+a.textContent='مشاهده پروفایل';
+a.style.color='#00d5ff';
+d.append(a);
+}
+
+if(x.verification_status!=='verified'){
+let bt=document.createElement('button');
+bt.className='good';
+bt.textContent='تأیید و فعال‌سازی';
+bt.onclick=()=>supplierStatus(x.id,'verified',true);
+d.append(bt);
+}
+
+box.append(d);
+});
+}catch(e){
+say('خطای فهرست تأمین‌کنندگان: '+e.message,true);
+}
+}
+
+async function supplierStatus(id,status,active){
+try{
+await api('/rest/v1/azn_business_suppliers?id=eq.'+id,'PATCH',{
+verification_status:status,
+is_active:active,
+updated_at:new Date().toISOString()
+});
+await loadSuppliers();
+await fillSuppliers();
+say('وضعیت تأمین‌کننده تغییر کرد.');
+}catch(e){
+say(e.message,true);
+}
+}
+
+async function fillSuppliers(){
+let a=await api('/rest/v1/azn_business_suppliers?select=id,name&is_active=eq.true&verification_status=eq.verified&order=name');
+$('psupplier').innerHTML='';
+a.forEach(x=>{
+let o=document.createElement('option');
+o.value=x.id;
+o.textContent=x.name;
+$('psupplier').append(o);
+});
+}
+
+async function loadCatalog(){
+try{
+goods=await api('/rest/v1/azn_business_products?select=*&is_active=eq.true&order=is_featured.desc,created_at.desc');
+catalog();
+}catch(e){
+$('goods').textContent='خطای دریافت کالا: '+e.message;
+}
+}
+
+function catalog(){
+let box=$('goods');
+box.innerHTML='';
+let q=($('search').value||'').toLowerCase();
+let cat=$('catFilter').value;
+
+let a=goods.filter(x=>
+(!q||(x.title+' '+(x.description||'')).toLowerCase().includes(q))&&
+(!cat||x.category===cat)
+);
+
+if(!a.length){
+box.textContent='کالای منتشرشده‌ای موجود نیست.';
+return;
+}
+
+a.forEach(x=>{
+let d=document.createElement('div');
+d.className='item product';
+
+let im=document.createElement('img');
+im.alt=x.title;
+im.src=validUrl(x.image_url||'')?x.image_url:'';
+
+let body=document.createElement('div');
+let b=document.createElement('b');
+let pr=document.createElement('div');
+let de=document.createElement('p');
+
+b.textContent=x.title;
+pr.className='price';
+pr.textContent=Number(x.price).toLocaleString('fa-IR')+' ریال';
+de.className='note';
+de.textContent=x.description||'';
+
+body.append(b,pr,de);
+d.append(im,body);
+box.append(d);
+});
+}
+
+async function saveProduct(){
+if(profile?.role!=='admin')return;
+
+let title=$('ptitle').value.trim();
+let price=Number($('price').value);
+let supplier=$('psupplier').value;
+let image=$('image').value.trim();
+
+if(!title||!supplier||!Number.isFinite(price)||price<0)
+return say('نام، تأمین‌کننده و قیمت معتبر لازم است.',true);
+
+if(image&&!validUrl(image))
+return say('لینک تصویر نامعتبر است.',true);
+
+let stock=$('stock').value.trim();
+
+let body={
+supplier_id:supplier,
+title,
+category:$('pcat').value,
+price,
+currency:'IRR',
+description:$('desc').value||null,
+image_url:image||null,
+stock_quantity:stock===''?null:Number(stock),
+is_active:false,
+updated_at:new Date().toISOString()
+};
+
+try{
+let id=$('pid').value;
+if(id)await api('/rest/v1/azn_business_products?id=eq.'+id,'PATCH',body);
+else await api('/rest/v1/azn_business_products','POST',body);
+
+clearForm();
+await loadAdmin();
+say('کالا ذخیره شد؛ برای مشتری هنوز منتشر نشده است.');
+}catch(e){
+say('ذخیره ناموفق: '+e.message,true);
+}
+}
+
+function clearForm(){
+['pid','ptitle','price','stock','image','desc'].forEach(x=>$(x).value='');
+}
+
+function edit(x){
+$('pid').value=x.id;
+$('ptitle').value=x.title;
+$('pcat').value=x.category||'لوازم برقی';
+$('psupplier').value=x.supplier_id;
+$('price').value=x.price;
+$('stock').value=x.stock_quantity??'';
+$('image').value=x.image_url||'';
+$('desc').value=x.description||'';
+tab('admin');
+window.scrollTo(0,0);
+}
+
+async function activeProduct(id,on){
+try{
+await api('/rest/v1/azn_business_products?id=eq.'+id,'PATCH',{
+is_active:on,
+published_at:on?new Date().toISOString():null,
+updated_at:new Date().toISOString()
+});
+await loadAdmin();
+say(on?'کالا در پنل مشتری منتشر شد.':'کالا از پنل مشتری برداشته شد.');
+}catch(e){
+say(e.message,true);
+}
+}
+
+async function publishAll(){
+try{
+let a=await api('/rest/v1/azn_business_products?select=id&is_active=eq.false');
+if(!a.length)return say('پیش‌نویسی برای انتشار وجود ندارد.');
+if(!confirm('همه '+a.length+' پیش‌نویس منتشر شوند؟'))return;
+for(let x of a)await activeProduct(x.id,true);
+say('همه پیش‌نویس‌ها منتشر شدند.');
+}catch(e){
+say(e.message,true);
+}
+}
+
+async function fillRequestSuppliers(){
+let a=await api('/rest/v1/azn_business_suppliers?select=id,name&is_active=eq.true&verification_status=eq.verified&order=name');
+$('rqSupplier').innerHTML='';
+a.forEach(x=>{
+let o=document.createElement('option');
+o.value=x.id;
+o.textContent=x.name;
+$('rqSupplier').append(o);
+});
+}
+
+async function createRequest(){
+if(profile?.role!=='admin')return say('دسترسی مدیر لازم است.',true);
+
+let title=$('rqTitle').value.trim();
+let supplier=$('rqSupplier').value;
+let qty=Number($('rqQty').value);
+
+if(!title||!supplier||!Number.isInteger(qty)||qty<1)
+return say('تأمین‌کننده، نام کالا و تعداد معتبر لازم است.',true);
+
+try{
+await api('/rest/v1/azn_business_supplier_requests','POST',{
+supplier_id:supplier,
+requested_by:user.id,
+title,
+category:$('rqCat').value,
+requested_quantity:qty,
+description:$('rqDesc').value||null,
+status:'requested'
+});
+
+$('rqTitle').value='';
+$('rqDesc').value='';
+say('درخواست تأمین ثبت شد.');
+await loadRequests();
+}catch(e){
+say('ثبت درخواست ناموفق؛ جدول درخواست‌ها باید در Supabase ایجاد شده باشد: '+e.message,true);
+}
+}
+
+async function loadRequests(){
+let box=$('requestList');
+if(!box)return;
+box.innerHTML='';
+
+try{
+let a=await api('/rest/v1/azn_business_supplier_requests?select=*&order=created_at.desc');
+
+if(!a.length){
+box.textContent='درخواستی ثبت نشده است.';
+return;
+}
+
+for(let x of a){
+let d=document.createElement('div');
+d.className='item';
+
+let b=document.createElement('b');
+b.textContent=x.title;
+
+let p=document.createElement('p');
+p.className='note';
+p.textContent=(cats[x.category]||x.category)+' · تعداد: '+(x.requested_quantity||'-')+' · وضعیت: '+(x.status||'requested');
+
+d.append(b,p);
+
+if(x.status!=='published'&&x.status!=='rejected'){
+let price=document.createElement('input');
+price.type='number';
+price.min='0';
+price.placeholder='قیمت واحد به ریال';
+price.value=x.supplier_quote_price??'';
+
+let stock=document.createElement('input');
+stock.type='number';
+stock.min='0';
+stock.placeholder='موجودی اعلام‌شده';
+stock.value=x.supplier_stock??'';
+
+let note=document.createElement('textarea');
+note.placeholder='پاسخ / توضیح تأمین‌کننده';
+note.value=x.supplier_response||'';
+
+let save=document.createElement('button');
+save.textContent='ثبت پاسخ تأمین‌کننده';
+
+save.onclick=async()=>{
+if(price.value===''||stock.value==='')
+return say('قیمت و موجودی را وارد کنید.',true);
+
+try{
+await api('/rest/v1/azn_business_supplier_requests?id=eq.'+x.id,'PATCH',{
+supplier_quote_price:Number(price.value),
+supplier_stock:Number(stock.value),
+supplier_response:note.value||null,
+status:'quoted',
+updated_at:new Date().toISOString()
+});
+say('پاسخ ثبت شد.');
+await loadRequests();
+}catch(e){
+say(e.message,true);
+}
+};
+
+let pub=document.createElement('button');
+pub.className='good';
+pub.textContent='تأیید مدیر و انتشار کالا';
+
+pub.onclick=async()=>{
+if(!confirm('با این قیمت و موجودی کالا در فروشگاه مشتری منتشر شود؟'))return;
+
+try{
+if(x.supplier_quote_price===null||x.supplier_quote_price===undefined||
+x.supplier_stock===null||x.supplier_stock===undefined){
+throw Error('ابتدا قیمت و موجودی را ثبت کنید.');
+}
+
+let sup=await api('/rest/v1/azn_business_suppliers?select=id&is_active=eq.true&id=eq.'+x.supplier_id);
+if(!sup.length)throw Error('تأمین‌کننده فعال نیست');
+
+await api('/rest/v1/azn_business_products','POST',{
+supplier_id:x.supplier_id,
+title:x.title,
+category:cats[x.category]||x.category,
+price:Number(x.supplier_quote_price),
+currency:'IRR',
+description:[x.description,x.supplier_response].filter(Boolean).join(' | ')||null,
+stock_quantity:Number(x.supplier_stock),
+is_active:true,
+published_at:new Date().toISOString()
+});
+
+await api('/rest/v1/azn_business_supplier_requests?id=eq.'+x.id,'PATCH',{
+status:'published',
+reviewed_by:user.id,
+reviewed_at:new Date().toISOString(),
+updated_at:new Date().toISOString()
+});
+
+say('کالا پس از تأیید مدیر منتشر شد.');
+await loadRequests();
+await loadCatalog();
+
+}catch(e){
+say('انتشار انجام نشد: '+e.message,true);
+}
+};
+
+d.append(price,stock,note,save,pub);
+}
+
+box.append(d);
+}
+
+}catch(e){
+box.textContent='جدول درخواست تأمین در Supabase موجود نیست یا دسترسی ندارد: '+e.message;
+}
+}
+
+async function loadAdmin(){
+try{
+await loadSuppliers();
+await fillSuppliers();
+await fillRequestSuppliers();
+await loadRequests();
+
+let a=await api('/rest/v1/azn_business_products?select=*&order=created_at.desc');
+let box=$('adminList');
+box.innerHTML='';
+
+a.forEach(x=>{
+let d=document.createElement('div');
+d.className='item';
+
+let b=document.createElement('b');
+b.textContent=x.title;
+
+let p=document.createElement('p');
+p.className='note';
+p.textContent=Number(x.price).toLocaleString('fa-IR')+' ریال · '+(x.is_active?'منتشرشده':'پیش‌نویس');
+
+let row=document.createElement('div');
+row.className='actions';
+
+let e=document.createElement('button');
+e.textContent='ویرایش / قیمت';
+e.onclick=()=>edit(x);
+
+let s=document.createElement('button');
+s.className=x.is_active?'bad':'good';
+s.textContent=x.is_active?'عدم انتشار':'انتشار';
+s.onclick=()=>activeProduct(x.id,!x.is_active);
+
+row.append(e,s);
+d.append(b,p,row);
+box.append(d);
+});
+
+}catch(e){
+say('خطای مدیریت کالا: '+e.message,true);
+}
+}
+
+function logout(){
+localStorage.removeItem(S);
+location.reload();
+}
+
+try{
+session=JSON.parse(localStorage.getItem(S)||'null');
+}catch{}
+
+if(session?.access_token)start();
+</script>
+</body>
+</html>
