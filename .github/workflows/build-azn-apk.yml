@@ -1,4 +1,4 @@
-name: Build AZN Earn And Customer APKs
+name: Build AZN Manager And Customer APKs
 
 on:
   workflow_dispatch:
@@ -20,18 +20,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: |
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
-      - name: Build Manager And Customer APKs
-        run: gradle assembleDebug
+      - name: Build Manager And Customer
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug :customer:assembleDebug
 
       - name: Upload Manager APK
         uses: actions/upload-artifact@v4
