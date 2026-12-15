@@ -111,7 +111,50 @@ a{color:var(--cyan)}
   <button onclick="adminTab('reportsAdmin',this)">گزارش درآمد</button>
  </div>
 
- <div id="productsAdmin">
+<div id="productsAdmin">
+ <h3>منابع تأمین و دریافت کالا از کانال‌های عمومی</h3>
+<div class="note">
+فعلاً دریافت خودکار از پست‌های عمومی تلگرام فعال است.
+برای سایر شبکه‌ها به API یا اتصال مجاز همان پلتفرم نیاز داریم.
+</div>
+
+<div class="item">
+ <label>نام منبع</label>
+ <input id="sourceName" placeholder="مثلاً فروشگاه اباذری">
+
+ <label>لینک کانال عمومی تلگرام</label>
+ <input id="sourceUrl" dir="ltr" placeholder="https://t.me/SMDshop24">
+
+ <button class="primary" onclick="registerTelegramSource()">ثبت منبع تلگرام</button>
+ <div id="sourceTokenResult" class="note"></div>
+</div>
+
+<div class="grid">
+ <div>
+  <label>منبع ثبت‌شده</label>
+  <select id="sourceChannelSelect">
+   <option value="">انتخاب منبع تلگرام</option>
+  </select>
+ </div>
+ <div>
+  <label>نام کاربری کانال</label>
+  <input id="sourceUsername" dir="ltr" placeholder="SMDshop24">
+ </div>
+</div>
+
+<div class="grid">
+ <button onclick="importTelegramSource()">دریافت پست‌های عمومی تلگرام</button>
+ <button onclick="loadImportQueue()">به‌روزرسانی صف دریافتی</button>
+</div>
+
+<div id="sourceList" class="note"></div>
+
+<h3>صف کالاهای دریافت‌شده از منابع</h3>
+<div id="importQueue" class="status">
+برای نمایش کالاهای دریافتی، صف را به‌روزرسانی کنید.
+</div>
+
+<hr style="border-color:#294966;margin:14px 0">
   <h3>مدیریت و تأمین کالا | بانک پیشنهادهای تأمین‌کنندگان</h3>
   <div class="note">تمام کالاهای ارسالی تأمین‌کنندگان در این بانک نمایش داده می‌شود. مدیر می‌تواند دسته‌بندی را فیلتر کند، قیمت عمده و موجودی را بررسی و مشخصات و قیمت فروش را ویرایش کند. فقط پس از تأیید مدیر کالا در فروشگاه مشتری منتشر خواهد شد.</div>
   <div class="grid">
