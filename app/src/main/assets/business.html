@@ -335,6 +335,259 @@ async function copyReferral(){
  catch(e){message('لینک اختصاصی: '+referralUrl)}
 }
 
+ /* منابع تأمین و صف واردات کالا */
+
+function normalizeTelegramUsername(v){
+ let x=String(v||'').trim();
+ x=x.replace(/^https?:\/\/(www\.)?t\.me\//i,'').replace(/^@/,'').replace(/\/$/,'');
+ if(x.includes('/')||! /^[A-Za-z0-9_]{5,32}$/.test(x))
+  throw Error('نام کاربری کانال تلگرام معتبر نیست.');
+ return x;
+}
+
+async function sha256Hex(value){
+ const hash=await crypto.subtle.digest(
+  'SHA-256',
+  new TextEncoder().encode(value)
+ );
+ return Array.from(new Uint8Array(hash))
+  .map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function newChannelToken(){
+ const bytes=new Uint8Array(32);
+ crypto.getRandomValues(bytes);
+ return Array.from(bytes)
+  .map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function registerTelegramSource(){
+ try{
+  const name=$('sourceName').value.trim();
+  const username=normalizeTelegramUsername($('sourceUrl').value);
+
+  if(name.length<2)
+   return message('نام منبع را وارد کنید.',true);
+
+  const token=newChannelToken();
+  const tokenHash=await sha256Hex(token);
+
+  const rows=await api('/rest/v1/azn_supplier_channels','POST',{
+   platform:'telegram',
+   channel_name:name,
+   channel_url:'https://t.me/'+username,
+   webhook_token_hash:tokenHash,
+   created_by:authUser.id,
+   is_active:true
+  },'return=representation');
+
+  $('sourceUsername').value=username;
+
+  $('sourceTokenResult').textContent=
+   'منبع ثبت شد. توکن محرمانه (فقط همین بار نمایش داده می‌شود): '+
+   token+' — آن را در اختیار افراد غیرمجاز قرار ندهید.';
+
+  $('sourceName').value='';
+  $('sourceUrl').value='';
+
+  await loadSupplierChannels(rows[0].id);
+  message('منبع تلگرام ثبت شد.');
+
+ }catch(e){
+  message('ثبت منبع ناموفق: '+e.message,true);
+ }
+}
+
+async function loadSupplierChannels(selectedId){
+ try{
+  const rows=await api(
+   '/rest/v1/azn_supplier_channels?select=id,platform,channel_name,channel_url,is_active,last_received_at,created_at&order=created_at.desc'
+  );
+
+  const sel=$('sourceChannelSelect');
+  sel.innerHTML='<option value="">انتخاب منبع تلگرام</option>';
+
+  const list=$('sourceList');
+  list.innerHTML='';
+
+  rows.forEach(ch=>{
+   sel.add(new Option(ch.channel_name+' · '+ch.platform,ch.id));
+
+   const p=document.createElement('p');
+   p.textContent=
+    ch.channel_name+' | '+ch.channel_url+' | '+
+    (ch.is_active?'فعال':'غیرفعال')+' | آخرین دریافت: '+
+    (ch.last_received_at||'هنوز دریافت نشده');
+
+   list.append(p);
+  });
+
+  if(selectedId)sel.value=selectedId;
+
+ }catch(e){
+  $('sourceList').textContent='خطا در دریافت منابع: '+e.message;
+ }
+}
+
+async function importTelegramSource(){
+ try{
+  const channelId=$('sourceChannelSelect').value;
+  const username=normalizeTelegramUsername($('sourceUsername').value);
+
+  if(!channelId)
+   return message('ابتدا منبع تلگرام را ثبت و انتخاب کنید.',true);
+
+  message('در حال دریافت پست‌های عمومی تلگرام...');
+
+  const res=await fetch(
+   BASE+'/functions/v1/supplier-public-source-import',
+   {
+    method:'POST',
+    headers:{
+     apikey:KEY,
+     Authorization:'Bearer '+session.access_token,
+     'Content-Type':'application/json'
+    },
+    body:JSON.stringify({
+     channel_id:channelId,
+     username:username
+    })
+   }
+  );
+
+  const raw=await res.text();
+  let data;
+
+  try{
+   data=raw?JSON.parse(raw):{};
+  }catch{
+   data={message:raw};
+  }
+
+  if(!res.ok)
+   throw Error(data.message||data.error||raw||('HTTP '+res.status));
+
+  message('نتیجه دریافت: '+JSON.stringify(data));
+
+  await loadImportQueue();
+  await loadSupplierChannels(channelId);
+
+ }catch(e){
+  message('دریافت تلگرام ناموفق: '+e.message,true);
+ }
+}
+
+async function loadImportQueue(){
+ try{
+  const rows=await api(
+   '/rest/v1/azn_supplier_import_queue?select=*,azn_supplier_channels(channel_name,platform)&order=received_at.desc&limit=100'
+  );
+
+  const box=$('importQueue');
+  box.innerHTML='';
+
+  if(!rows.length){
+   box.textContent='صف دریافت خالی است.';
+   return;
+  }
+
+  const suppliers=await api(
+   '/rest/v1/azn_business_suppliers?select=id,name&is_active=eq.true&order=name'
+  );
+
+  rows.forEach(q=>{
+   const d=document.createElement('div');
+   d.className='item';
+
+   const title=document.createElement('b');
+   title.textContent=q.title||'کالای بدون عنوان';
+   d.append(title);
+
+   const meta=document.createElement('p');
+   meta.className='note';
+   meta.textContent=
+    'منبع: '+(q.azn_supplier_channels?.channel_name||'—')+
+    ' | وضعیت: '+q.import_status+
+    ' | قیمت عمده: '+(q.wholesale_price==null?'نامشخص':money(q.wholesale_price))+
+    ' | موجودی: '+(q.stock_quantity??'نامشخص')+
+    ' | دریافت: '+q.received_at;
+
+   d.append(meta);
+
+   if(q.description){
+    const desc=document.createElement('p');
+    desc.className='note';
+    desc.textContent=q.description;
+    d.append(desc);
+   }
+
+   if(q.image_url&&validUrl(q.image_url)){
+    const img=document.createElement('img');
+    img.src=q.image_url;
+    img.alt=q.title||'تصویر کالا';
+    img.loading='lazy';
+    img.style='width:100%;max-height:180px;object-fit:contain;background:#081a2e;border-radius:8px';
+    d.append(img);
+   }
+
+   if(q.import_status==='pending'){
+
+    const sel=document.createElement('select');
+    sel.add(new Option('انتخاب تأمین‌کننده',''));
+
+    suppliers.forEach(x=>{
+     sel.add(new Option(x.name,x.id));
+    });
+
+    const btn=document.createElement('button');
+    btn.className='primary';
+    btn.textContent='انتقال به بانک کالاهای در انتظار تأیید';
+
+    btn.onclick=async()=>{
+     if(!sel.value)
+      return message('تأمین‌کننده را انتخاب کنید.',true);
+
+     btn.disabled=true;
+
+     try{
+      await rpc(
+       'azn_business_admin_import_queue_product',
+       {
+        p_queue_id:q.id,
+        p_supplier_id:sel.value
+       }
+      );
+
+      message(
+       'کالا به بانک پیشنهادهای تأمین منتقل شد؛ برای انتشار باید مدیر آن را بررسی و تأیید کند.'
+      );
+
+      await loadImportQueue();
+      await loadPendingProducts();
+
+     }catch(e){
+      btn.disabled=false;
+      message('انتقال کالا ناموفق: '+e.message,true);
+     }
+    };
+
+    d.append(sel,btn);
+
+   }else if(q.linked_product_id){
+
+    const linked=document.createElement('p');
+    linked.className='note';
+    linked.textContent='شناسه کالای بانک: '+q.linked_product_id;
+    d.append(linked);
+   }
+
+   box.append(d);
+  });
+
+ }catch(e){
+  message('بارگذاری صف دریافت ناموفق: '+e.message,true);
+ }
+}
 /* ADMIN */
 function adminTab(id,btn){
  ['productsAdmin','ordersAdmin','membersAdmin','reportsAdmin'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
