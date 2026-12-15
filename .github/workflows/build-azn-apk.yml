@@ -1,48 +1,7 @@
-name: Build AZN Manager And Customer APKs
+- name: Set up Gradle 8.7
+  uses: gradle/actions/setup-gradle@v4
+  with:
+    gradle-version: '8.7'
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Install Android SDK
-        run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
-      - name: Build Manager And Customer
-        run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug :customer:assembleDebug
-
-      - name: Upload Manager APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AZN-PLAY-MANAGER-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-      - name: Upload Customer APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AZN-CUSTOMER-APK
-          path: customer/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+- name: Build Manager And Customer
+  run: gradle :app:assembleDebug :customer:assembleDebug
