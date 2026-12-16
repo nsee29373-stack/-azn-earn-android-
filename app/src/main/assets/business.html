@@ -1,11 +1,15 @@
 
 async function registerTelegramSource(){
  try{
-  const name=$('sourceName').value.trim();
-  const address=$('sourceUrl').value.trim();
+  const name=$('sourceName')?.value.trim();
+  const address=$('sourceUrl')?.value.trim();
 
   if(!name||!address){
    throw new Error('نام منبع و لینک کانال را وارد کنید');
+  }
+
+  if(!authUser?.id){
+   throw new Error('ابتدا با حساب مدیر وارد شوید');
   }
 
   const username=normalizeTelegramUsername(address);
@@ -13,15 +17,15 @@ async function registerTelegramSource(){
 
   message('در حال بررسی منبع تلگرام...');
 
-  // جلوگیری از ثبت چندباره یک کانال
   const existing=await api(
    '/rest/v1/azn_supplier_channels?select=id,channel_url,is_active&channel_url=eq.'+
    encodeURIComponent(channelUrl)+'&limit=1'
   );
 
   let channel;
+  let token='';
 
-  if(existing.length){
+  if(existing?.length){
    channel=existing[0];
 
    if(!channel.is_active){
@@ -33,6 +37,9 @@ async function registerTelegramSource(){
     );
    }
   }else{
+   token=newChannelToken();
+   const tokenHash=await sha256Hex(token);
+
    const created=await api(
     '/rest/v1/azn_supplier_channels',
     'POST',
@@ -40,6 +47,7 @@ async function registerTelegramSource(){
      platform:'telegram',
      channel_name:name,
      channel_url:channelUrl,
+     webhook_token_hash:tokenHash,
      created_by:authUser.id,
      is_active:true
     }
@@ -57,14 +65,123 @@ async function registerTelegramSource(){
 
   await loadSupplierChannels(channel.id);
 
-  $('sourceChannelSelect').value=channel.id;
+  if($('sourceChannelSelect')){
+   $('sourceChannelSelect').value=channel.id;
+  }
+
+  if(token){
+   if($('sourceTokenResult')){
+    $('sourceTokenResult').textContent=
+     'توکن اختصاصی منبع (محرمانه): '+token;
+   }
+
+   alert(
+    'توکن اختصاصی منبع را محرمانه نگه دارید:\n\n'+token
+   );
+  }
 
   message('کانال ثبت شد؛ دریافت ۲۰ پست اخیر آغاز می‌شود.');
 
-  // شروع خودکار دریافت
   await importTelegramSource();
 
  }catch(e){
-  message('ثبت یا دریافت کانال ناموفق بود: '+e.message,true);
+  message(
+   'ثبت یا دریافت کانال ناموفق بود: '+(e?.message||e),
+   true
+  );
+ }
+}
+
+
+async function importTelegramSource(){
+ try{
+  const channelId=$('sourceChannelSelect')?.value;
+
+  if(!channelId){
+   throw new Error('ابتدا منبع تلگرام را انتخاب کنید');
+  }
+
+  if(!session?.access_token){
+   throw new Error('نشست ورود معتبر نیست؛ دوباره وارد حساب مدیر شوید');
+  }
+
+  const rows=await api(
+   '/rest/v1/azn_supplier_channels?id=eq.'+
+   encodeURIComponent(channelId)+
+   '&select=id,channel_url,is_active,platform'
+  );
+
+  if(!rows?.length){
+   throw new Error('منبع پیدا نشد');
+  }
+
+  if(!rows[0].is_active){
+   throw new Error('این منبع غیرفعال است');
+  }
+
+  if(rows[0].platform!=='telegram'){
+   throw new Error('منبع انتخاب‌شده تلگرام نیست');
+  }
+
+  const username=normalizeTelegramUsername(rows[0].channel_url);
+
+  message('در حال دریافت حداکثر ۲۰ پست عمومی اخیر تلگرام...');
+
+  const response=await fetch(
+   BASE+'/functions/v1/supplier-public-source-import',
+   {
+    method:'POST',
+    headers:{
+     'Content-Type':'application/json',
+     'apikey':KEY,
+     'Authorization':'Bearer '+session.access_token
+    },
+    body:JSON.stringify({
+     channel_id:channelId,
+     username:username,
+     limit:20
+    })
+   }
+  );
+
+  const responseText=await response.text();
+  let result={};
+
+  try{
+   result=responseText?JSON.parse(responseText):{};
+  }catch{
+   throw new Error(
+    'پاسخ سرور قابل خواندن نیست: '+responseText.slice(0,180)
+   );
+  }
+
+  if(!response.ok){
+   throw new Error(
+    result.error||
+    result.message||
+    'خطا در دریافت اطلاعات کانال'
+   );
+  }
+
+  await loadImportQueue();
+
+  const fetched=Number(result.fetched??result.scanned??0);
+  const queued=Number(result.queued??result.inserted??0);
+  const duplicates=Number(
+   result.duplicates??result.duplicate_count??0
+  );
+
+  message(
+   'دریافت تمام شد. پست بررسی‌شده: '+fetched+
+   ' | کالای جدید: '+queued+
+   ' | تکراری: '+duplicates+
+   ' . کالاها تا تأیید مدیر در فروشگاه مشتری نمایش داده نمی‌شوند.'
+  );
+
+ }catch(e){
+  message(
+   'واردکردن اطلاعات ناموفق بود: '+(e?.message||e),
+   true
+  );
  }
 }
